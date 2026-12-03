@@ -29,17 +29,22 @@ Normalise all to -20 LUFS first; the gains `MUSIC_UNDER_VOICE` 0.16 and `MUSIC_I
 assume it. If music still feels loud on phone speakers, lower `MUSIC_UNDER_VOICE` to 0.12.
 
 ## Rendering
-- `tools/render.mjs`: `npx remotion render <id> out/draft-<kebab-id>.mp4 --concurrency=4`, 3 attempts.
-  `--all` renders every `*-16x9`/`*-1x1` composition. `--still <id> <out.png> [--frame=n] [--props=json]`.
+- `tools/render.mjs`: runs `studio/node_modules/@remotion/cli` with Node (no shell, no registry downloads):
+  `render <id> out/draft-<kebab-id>.mp4 --concurrency=4`, 3 attempts. `--all` renders every `*-16x9`/`*-1x1` video
+  except `Thumb-*` stills and the sample (`--include-sample` to keep it). `--still <id> <out.png> [--frame=n] [--props=json]`
+  also retries.
 - Remotion uses the installed Chrome via `remotion.config.ts`; JPEG frames; H.264 output.
 - Studio for live preview: `cd studio && npx remotion studio` (opens a local web UI).
 
 ## Mastering
 Two-pass `loudnorm` (I=-14, TP=-1.5, LRA=11, linear) on audio only, AAC 192k 48 kHz, video stream copied, faststart.
+Files without an audio track are skipped with a note; one failing file does not stop the others. Linear mode may land
+a few tenths off -14 when the true-peak limit applies - that is fine.
 -14 LUFS suits LinkedIn, YouTube and Instagram. The output name drops the `draft-` prefix.
 
 ## Re-render discipline
 - Script text changed -> re-run `tts.py` for that script -> re-render its two compositions -> re-master.
 - Footage changed -> `clip_durations.mjs` -> re-check stills of that scene -> re-render.
 - Design preset changed -> everything (and thumbnails).
+- 1:1 footage looks off-centre -> adjust that scene's first zoom keyframe `x/y` (the 1:1 window follows it).
 - Say exactly what was re-rendered when reporting back.

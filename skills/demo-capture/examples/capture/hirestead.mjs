@@ -1,6 +1,7 @@
 // Records the Hirestead footage clips into studio/public/footage/hirestead/*.mp4 (fictional sandbox data).
 // Usage: node capture/hirestead.mjs [clipName ...]   (no args = all clips)
 import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {launch} from './lib/stage.mjs';
 import {startRecording} from './lib/recorder.mjs';
 
@@ -151,7 +152,7 @@ for (const name of names) {
   const s = await launch({hideTextPrefixes: ['Data: ']});
   try {
     const rec = await CLIPS[name](s);
-    const info = await rec.stop(new URL(`${name}.mp4`, OUT).pathname.replace(/^\/(\w:)/, '$1'));
+    const info = await rec.stop(fileURLToPath(new URL(`${name}.mp4`, OUT)));
     console.log(`${name}: ${info.seconds.toFixed(1)}s, ${info.frames} frames`);
   } catch (e) {
     console.error(`${name}: FAILED - ${e.message}`);

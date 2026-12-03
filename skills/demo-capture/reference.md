@@ -5,7 +5,9 @@
   Chrome DevTools screencast (`Page.startScreencast`, JPEG frames with timestamps) and encodes them with **your**
   ffmpeg via the concat demuxer, preserving real timing.
 - A still page sends no new frames, so the recorder repeats the last frame until `stop()` - pauses keep their length.
-- Output is 30 fps H.264 1920x1080 (`yuv420p`, `+faststart`), ready for Remotion.
+- Output is 30 fps H.264 1920x1080 (`yuv420p`, `+faststart`), ready for Remotion. Headless Chrome streams frames at the
+  CSS viewport size (1440x810) whatever the device scale, so the encoder upscales them with lanczos; the reported clip
+  length includes the held last frame.
 - The browser is the installed Chrome/Edge (`executablePath` from config); no browser download.
 
 ## Sandboxing patterns that worked

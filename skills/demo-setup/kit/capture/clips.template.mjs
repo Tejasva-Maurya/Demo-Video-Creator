@@ -9,6 +9,7 @@
 //  - Doc viewers often scroll an inner container (e.g. <main>), not the window: see scrollInside() below.
 //  - Hide machine-specific text (data paths, emails) with hideTextPrefixes - never edit the app itself.
 import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {launch} from './lib/stage.mjs';
 import {startRecording} from './lib/recorder.mjs';
 
@@ -17,7 +18,7 @@ const BASE = process.env.APP_URL || 'http://127.0.0.1:8000';
 const HIDE = []; // e.g. ['Data: ', 'user@']
 const OUT = new URL(`../studio/public/footage/${TOOL}/`, import.meta.url);
 fs.mkdirSync(OUT, {recursive: true});
-const outPath = (name) => new URL(`${name}.mp4`, OUT).pathname.replace(/^\/(\w:)/, '$1');
+const outPath = (name) => fileURLToPath(new URL(`${name}.mp4`, OUT));
 
 /** Smoothly scroll an inner scroll container (e.g. 'main') to y px. */
 export const scrollInside = (page, selector, y, ms = 1400) =>
@@ -55,18 +56,30 @@ const CLIPS = {
 };
 
 const wanted = process.argv.slice(2);
+const failed = [];
 for (const name of wanted.length ? wanted : Object.keys(CLIPS)) {
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  if (!CLIPS[name]) {
+    console.error(`${name}: no such clip (have: ${Object.keys(CLIPS).join(', ')})`);
+    failed.push(name);
+    continue;
+  }
+  let done = false;
+  for (let attempt = 1; attempt <= 2 && !done; attempt++) {
     const s = await launch({hideTextPrefixes: HIDE});
     try {
       const rec = await CLIPS[name](s);
       const info = await rec.stop(outPath(name));
-      console.log(`${name}: ${info.seconds.toFixed(1)}s of activity, ${info.frames} frames`);
-      break;
+      console.log(`✓ ${name}: ${info.seconds.toFixed(1)}s, ${info.frames} frames -> ${outPath(name)}`);
+      done = true;
     } catch (e) {
       console.error(`${name}: attempt ${attempt} failed - ${e.message}`);
     } finally {
       await s.browser.close();
     }
   }
+  if (!done) failed.push(name);
+}
+if (failed.length) {
+  console.error(`✗ failed: ${failed.join(', ')}`);
+  process.exit(1);
 }

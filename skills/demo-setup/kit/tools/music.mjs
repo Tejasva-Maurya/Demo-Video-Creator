@@ -18,7 +18,15 @@ if (!tracks.length) {
   process.exit(0);
 }
 const ff = (args) => spawnSync(ffmpeg, args, {encoding: 'utf8', maxBuffer: 256 * 1024 * 1024});
-const short = (f) => path.basename(f, path.extname(f)).toLowerCase().replace(/^[a-z0-9]+-/, '').replace(/-?\d{5,}$/, '').replace(/[^a-z0-9]+/g, '-').slice(0, 40);
+// Short, stable names for music/norm/: lower-case, stock-site id numbers dropped, max 40 chars; duplicates get -2, -3...
+const baseName = (f) => path.basename(f, path.extname(f)).toLowerCase().replace(/-?\d{5,}$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'track';
+const SHORT = new Map();
+for (const f of tracks) {
+  let name = baseName(f);
+  for (let i = 2; [...SHORT.values()].includes(name); i++) name = `${baseName(f)}-${i}`;
+  SHORT.set(f, name);
+}
+const short = (f) => SHORT.get(f);
 
 if (process.argv[2] === 'normalize') {
   fs.mkdirSync(path.join(dir, 'norm'), {recursive: true});
@@ -34,12 +42,14 @@ if (process.argv[2] === 'normalize') {
     const p = path.join(dir, f);
     const len = Number(spawnSync(ffprobe, ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', p], {encoding: 'utf8'}).stdout);
     const lufs = (ff(['-hide_banner', '-nostats', '-i', p, '-af', 'ebur128', '-f', 'null', '-']).stderr.match(/I:\s+(-?[\d.]+) LUFS\s*\n\s*Threshold/) || [])[1];
-    const stats = ff(['-hide_banner', '-nostats', '-i', p, '-af', 'aspectralstats=measure=centroid+flux,ametadata=print:file=-', '-f', 'null', '-']).stdout;
+    // aspectralstats needs ffmpeg 5.1+; older builds (e.g. Ubuntu 22.04's 4.4) show '?' for brightness/busyness.
+    const stats = ff(['-hide_banner', '-nostats', '-i', p, '-af', 'aspectralstats=measure=centroid+flux,ametadata=print:file=-', '-f', 'null', '-']).stdout || '';
     const avg = (key) => {
       const v = [...stats.matchAll(new RegExp(`${key}=([\\d.]+)`, 'g'))].map((m) => Number(m[1]));
       return v.length ? v.reduce((a, b) => a + b, 0) / v.length : NaN;
     };
     const sil = (ff(['-hide_banner', '-t', '8', '-i', p, '-af', 'silencedetect=n=-45dB:d=0.3', '-f', 'null', '-']).stderr.match(/silence_start: 0\b[\s\S]*?silence_end: ([\d.]+)/) || [])[1];
-    console.log(`| ${f} | ${len.toFixed(0)} s | ${lufs ?? '?'} LUFS | ${avg('centroid').toFixed(0)} Hz | ${avg('flux').toFixed(3)} | ${sil ? `${Number(sil).toFixed(2)} s` : 'none'} |`);
+        const fmt = (v, d, unit = '') => (Number.isFinite(v) ? `${v.toFixed(d)}${unit}` : '? (ffmpeg 5.1+ needed)');
+    console.log(`| ${f} -> norm/${short(f)}.mp3 | ${len.toFixed(0)} s | ${lufs ?? '?'} LUFS | ${fmt(avg('centroid'), 0, ' Hz')} | ${fmt(avg('flux'), 3)} | ${sil ? `${Number(sil).toFixed(2)} s` : 'none'} |`);
   }
 }

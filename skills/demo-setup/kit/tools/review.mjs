@@ -6,7 +6,13 @@ import {WORKSPACE} from './lib/config.mjs';
 
 const WPM = 150; // narration pace used for estimates (real timings come from the voiceover)
 const dir = path.join(WORKSPACE, 'scripts');
-const files = fs.readdirSync(dir).filter((f) => /^\d+-.*\.json$/.test(f)).sort();
+// 0-sample-story.json (the bundled sample) is left out; pass --include-sample to keep it.
+const withSample = process.argv.includes('--include-sample');
+const files = fs.readdirSync(dir).filter((f) => /^\d+-.*\.json$/.test(f) && (withSample || !f.startsWith('0-sample-'))).sort();
+if (!files.length) {
+  console.log('No narration scripts yet in scripts/ (besides the sample). Write scripts/<n>-<tool>-<kind>.json first.');
+  process.exit(0);
+}
 const md = ['# Narration scripts: for review', '',
   'Edit the JSON files (or ask Claude for changes). Lengths are estimates at ~150 words/min; real timings come from the voiceover.', ''];
 for (const f of files) {

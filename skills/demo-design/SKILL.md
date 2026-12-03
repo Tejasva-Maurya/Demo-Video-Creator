@@ -5,7 +5,7 @@ license: MIT
 allowed-tools: Bash Read Write Edit Glob Grep AskUserQuestion SendUserFile
 metadata:
   suite: demo-video-studio
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Demo design: templates, palette, characters
@@ -14,7 +14,7 @@ KIT = `${CLAUDE_SKILL_DIR}/../demo-setup/kit` (stop and ask the user to copy all
 is missing). Previews: `${CLAUDE_SKILL_DIR}/previews/`.
 
 ## 1. Show the three templates
-Send the previews with SendUserFile (story frame, feature frame and thumbnail of each), then ask with
+Show the previews (story frame, feature frame and thumbnail of each): show it to the user - with SendUserFile in the Claude desktop app; elsewhere (terminal CLI, IDE) give the file paths so they can open them, and Read the images yourself to describe them. Then ask with
 AskUserQuestion. Put **Hand-drawn first and mark it (Recommended)** - it is the default.
 
 | Preset (`design`) | Look | Previews |
@@ -29,7 +29,7 @@ All three run on the same scenes and scripts; only `STYLE` (in `studio/src/style
 Set `"design"` in `<workspace>/demo.config.json`. The style is read at bundle time, so the next render or
 Studio reload picks it up. To compare on real content, render one still per preset:
 ```
-node tools/render.mjs --still <VideoId>-16x9 out/_plan/look.png --frame=<n>
+node tools/render.mjs --still <VideoId>-16x9 out/_plan/look.png --frame=<n>     # also try <VideoId>-1x1
 ```
 (`node tools/scene_frames.mjs scripts/<id>.json` prints a good frame per scene.)
 

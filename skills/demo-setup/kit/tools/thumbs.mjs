@@ -1,23 +1,21 @@
 // Renders every Thumb-* still and makes upload-ready JPGs named like the final videos.
-//   Thumb-SampleStory-16x9  ->  out/thumbnails/sample-story-16x9.png  +  out/thumbnails/upload/sample-story-16x9.jpg
+//   Thumb-MyToolStory-16x9  ->  out/thumbnails/my-tool-story-16x9.png  +  out/thumbnails/upload/my-tool-story-16x9.jpg
 // JPGs stay under 2 MB (LinkedIn's custom-thumbnail limit) by stepping the quality down if needed.
-// Usage (from the workspace): node tools/thumbs.mjs            (all)   |   node tools/thumbs.mjs Thumb-SampleStory-16x9 [...]
+// Usage (from the workspace): node tools/thumbs.mjs [--include-sample]   |   node tools/thumbs.mjs Thumb-MyToolStory-16x9 [...]
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {WORKSPACE, loadConfig, detectFfmpeg, requireTool} from './lib/config.mjs';
+import {isSample, kebab, listCompositions, remotionRetry} from './lib/remotion.mjs';
 
 const FFMPEG = requireTool('ffmpeg', detectFfmpeg(loadConfig()).ffmpeg);
-const STUDIO = path.join(WORKSPACE, 'studio');
-const npx = process.platform === 'win32' ? 'npx.cmd' : 'npx';
-const remotion = (args) => spawnSync(npx, ['remotion', ...args], {cwd: STUDIO, encoding: 'utf8', shell: process.platform === 'win32'});
-const kebab = (id) => id.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase();
 const MAX = 2 * 1024 * 1024;
+const args = process.argv.slice(2);
 
-let ids = process.argv.slice(2);
-if (!ids.length) ids = [...(remotion(['compositions']).stdout || '').matchAll(/^(Thumb-\S+)\s/gm)].map((m) => m[1]);
+let ids = args.filter((a) => !a.startsWith('--'));
+if (!ids.length) ids = listCompositions().filter((id) => id.startsWith('Thumb-') && (args.includes('--include-sample') || !isSample(id)));
 if (!ids.length) {
-  console.error('No Thumb-* compositions found in studio/src/Root.tsx');
+  console.error('No Thumb-* stills registered in studio/src/Root.tsx (the sample is skipped unless --include-sample).');
   process.exit(1);
 }
 const outDir = path.join(WORKSPACE, 'out', 'thumbnails');
@@ -27,13 +25,9 @@ let bad = 0;
 for (const id of ids) {
   const name = kebab(id.replace(/^Thumb-/, ''));
   const png = path.join(outDir, `${name}.png`);
-  let ok = false;
-  for (let attempt = 1; attempt <= 3 && !ok; attempt++) {
-    const r = remotion(['still', id, png]);
-    ok = r.status === 0 && fs.existsSync(png);
-  }
-  if (!ok) {
-    console.log(`✗ ${id}: render failed (run: cd studio && npx remotion still ${id} out.png to see the error)`);
+  const r = remotionRetry(['still', id, png], {expectFile: png});
+  if (!r.ok) {
+    console.log(`✗ ${id}: ${r.error}`);
     bad++;
     continue;
   }
@@ -42,7 +36,8 @@ for (const id of ids) {
     spawnSync(FFMPEG, ['-y', '-loglevel', 'error', '-i', png, '-q:v', String(q), jpg]);
     if (fs.existsSync(jpg) && fs.statSync(jpg).size < MAX) break;
   }
-  const kb = Math.round(fs.statSync(jpg).size / 1024);
-  console.log(`${kb * 1024 < MAX ? '✓' : '✗ (over 2 MB)'} ${id} -> out/thumbnails/upload/${name}.jpg (${kb} KB)`);
+  const size = fs.existsSync(jpg) ? fs.statSync(jpg).size : 0;
+  if (!size || size >= MAX) bad++;
+  console.log(`${size && size < MAX ? '✓' : '✗ (missing or over 2 MB)'} ${id} -> out/thumbnails/upload/${name}.jpg (${Math.round(size / 1024)} KB)`);
 }
 process.exit(bad ? 1 : 0);

@@ -5,7 +5,7 @@ license: MIT
 allowed-tools: Bash Read Write Edit Glob Grep AskUserQuestion
 metadata:
   suite: demo-video-studio
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Demo capture: sandbox, seed, record, measure
@@ -38,10 +38,12 @@ Edit `TOOL`, `BASE` (or `APP_URL`), `HIDE`, and add one async function per clip.
 `s.click(locator, {ms, pause})`, `s.type(text, delay)` (types into the focused field - click it first), `s.scroll(dy, ms)`
 (smooth wheel scroll by dy px), `s.wait(ms)`; `scrollInside(page, 'main', y)` for inner scroll containers.
 Start recording with `const rec = await startRecording(s.page)` after the page has loaded and return `rec` from the clip.
-Viewport is 1440x810 at device scale 4/3 -> 1920x1080 frames with larger UI text (readable on phones).
+Viewport is 1440x810 at device scale 4/3: UI text is larger (readable on phones) and the recorder writes 1920x1080 files
+(headless Chrome streams 1440x810 frames; they are upscaled with lanczos).
 
 Run: `node capture/<tool>.mjs` (all clips) or `node capture/<tool>.mjs dashboard search` (some). Output:
-`studio/public/footage/<tool>/<clip>.mp4`. Each clip retries once on failure.
+`studio/public/footage/<tool>/<clip>.mp4`. Each clip retries once; the script exits non-zero and lists any clip that
+still failed. Build file paths with `fileURLToPath(new URL(...))` (as the template does) so folders with spaces work.
 
 Selector rules that save re-takes: `s.click`/`s.hover` scroll into view first; prefer ids/roles; CSS-uppercased labels
 need case-insensitive regex (`getByText(/^status$/i)`); avoid hidden placeholder text; doc viewers often scroll an
@@ -58,6 +60,7 @@ Then `node tools/clip_durations.mjs` (footage scenes hold the last frame if a sc
 ## 4. Measure annotation targets
 ```
 node capture/measure.mjs http://127.0.0.1:8000/jobs "#btn-generate" "text:Skill match" "role:button:Open" [--scroll=400]
+node capture/measure.mjs capture/sample-app/index.html "#stat-late"          # local files / file:// URLs work too
 ```
 Prints boxes in **source pixels** (1920x1080) for `annotations`/`zooms` in the video spec. Re-measure after any layout
 change (turning a feature on, different data, window size).

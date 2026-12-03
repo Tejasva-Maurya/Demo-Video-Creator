@@ -8,7 +8,10 @@
     {
       "name": "demo-video-studio",
       "source": "./",
-      "description": "Make product demo videos: capture, design, voiceover, music, render, thumbnails and LinkedIn captions"
+      "description": "Make product demo videos: capture, design, voiceover, music, render, thumbnails and LinkedIn captions",
+      "author": {
+        "name": "demo-video-studio contributors"
+      }
     }
   ]
 }

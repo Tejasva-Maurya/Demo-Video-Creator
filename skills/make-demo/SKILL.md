@@ -4,7 +4,7 @@ description: Make polished demo videos of software tools (use-case story, featur
 license: MIT
 metadata:
   suite: demo-video-studio
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Make a demo video (orchestrator)
@@ -64,7 +64,8 @@ All commands below run from the workspace unless stated.
 - Formats: **16:9** (1920x1080) and **1:1** (1080x1080) of every video.
 
 ### Checkpoint etiquette
-- At each ★ show the artefact (table, preview images via SendUserFile, REVIEW.md, stills), then ask one clear question.
+- At each ★ show the artefact (table, preview images, REVIEW.md, stills) - send files with SendUserFile when that tool exists
+  (Claude desktop app); otherwise list the file paths for the user to open - then ask one clear question.
 - Approval of one phase is not approval of the next.
 - If the user changes something already produced, redo only the affected pieces and say what you re-rendered.
 
@@ -77,5 +78,6 @@ All commands below run from the workspace unless stated.
 ## Quick paths
 - "Just try it" / first run: after setup, run the sample (`node capture/sample.mjs`, then
   `node tools/render.mjs SampleStory-16x9`) to prove the toolchain works before touching real tools.
+  Once the first real video is registered, remove the sample with `node tools/remove_sample.mjs`.
 - Script or captions only (no recording): use `demo-script` / `demo-social` directly.
 - Change the look later: `demo-design` (edit `design` in `demo.config.json`, re-render).

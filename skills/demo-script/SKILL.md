@@ -5,7 +5,7 @@ license: MIT
 allowed-tools: Bash Read Write Edit Glob Grep AskUserQuestion
 metadata:
   suite: demo-video-studio
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Demo scripts: story, feature demo, teaser
@@ -48,8 +48,9 @@ Story = why it matters (person, pain, relief). Feature demo = what it does (show
 - `onscreen`: 1-3 short lines (<= 6 words each) - a summary, not the transcript (captions show the words).
 - `phrases`: the narration, split into natural breath groups of 4-14 words. Each phrase becomes one caption and one
   TTS call, so timings are exact.
-- `voice`: Kokoro voice. Defaults from `demo.config.json` `voices` - stories `af_heart` (warm), feature demos and
-  teaser `am_michael` (clear). Others: `af_bella`, `af_nicole`, `am_adam`, `bf_emma`, `bm_george`.
+- `voice`: Kokoro voice. If omitted, `tts.py` uses `demo.config.json` `voices` by file name (`-story`, `-features`,
+  `-teaser`): stories `af_heart` (warm), feature demos and teaser `am_michael` (clear). Others: `af_bella`, `af_nicole`,
+  `am_adam`, `bf_emma`, `bm_george`. (Some example scripts override the default on purpose.)
 - The **outro** scene uses `"onscreen": ["{creator}", "I build AI-powered tools — let's talk"]`. `{creator}` becomes
   "Built by <name>" from `demo.config.json`; if the name is blank the line is dropped.
 - Number files in posting order (`1-...`, `2-...`); the teaser last.
@@ -69,7 +70,7 @@ Story = why it matters (person, pain, relief). Feature demo = what it does (show
 
 ## Review loop
 ```
-node tools/review.mjs        # -> scripts/REVIEW.md + word counts / estimated seconds per video
+node tools/review.mjs        # -> scripts/REVIEW.md + word counts / estimated seconds per video (sample skipped)
 ```
 Send `scripts/REVIEW.md` to the user, flag any video over budget, and ask for approval or edits. Apply edits in
 the JSON (single source of truth) and rebuild REVIEW.md. Do not start capture until scripts are approved - the

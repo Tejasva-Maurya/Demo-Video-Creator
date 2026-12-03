@@ -39,7 +39,8 @@ Brief -> Setup★ -> Discover -> Design★ -> Scripts★ -> Capture -> Silent dr
 - **Use-case story** 45-60 s - pain -> meet the tool -> 3-4 benefits on real footage -> close -> outro.
 - **Feature demo** 75-90 s - hook -> title -> 4-5 features -> built with Claude -> outro.
 - **Series teaser** ~20 s - one beat per tool, separate video.
-Each renders at 1920x1080 (16:9) and 1080x1080 (1:1).
+Each renders at 1920x1080 (16:9) and 1080x1080 (1:1); in 1:1, app footage is shown through a 4:3 window so UI text stays
+readable on phones.
 
 ## A first run in five minutes
 After `/demo-setup` has created a workspace:
@@ -48,7 +49,8 @@ node capture/sample.mjs                 # records the fictional TaskPilot sample
 node tools/clip_durations.mjs
 node tools/render.mjs SampleStory-16x9  # -> out/draft-sample-story-16x9.mp4
 ```
-That proves the toolchain before you point it at a real tool.
+That proves the toolchain before you point it at a real tool. When your first real video is registered, run
+`node tools/remove_sample.mjs`.
 
 ## Safety model
 - Tool repos are read, never written. Apps run from copies or with their own data-folder setting; data is fictional.

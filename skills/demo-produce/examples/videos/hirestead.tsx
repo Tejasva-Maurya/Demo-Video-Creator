@@ -6,7 +6,7 @@ import {BadgesScene, FootageScene, HeadlineScene, OutroScene, StatsScene, TitleS
 import {RoughArrow, RoughBox, RoughEllipse, RoughLayer, RoughLine} from '../doodle/Rough';
 import {makeVideo} from '../engine/ScriptVideo';
 import type {Script} from '../engine/timing';
-import {HAND, LINKS, THEMES, makeTheme} from '../theme';
+import {HAND, LINKS, makeTheme} from '../theme';
 import storyScript from '../../../scripts/3-hirestead-story.json';
 import featureScript from '../../../scripts/4-hirestead-features.json';
 

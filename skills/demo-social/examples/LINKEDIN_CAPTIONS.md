@@ -45,7 +45,7 @@ Here's what came out of it 👇
 
 Every one of them was planned, built and tested with AI. Not a weekend toy: real tools, with docs, tests and decision records.
 
-I'll share a proper demo of each one in the coming posts. Follow along if you're curious how far AI-assisted development can go 🙌
+Follow along if you're curious how far AI-assisted development can go 🙌
 
 Which one should I show first? 👀
 

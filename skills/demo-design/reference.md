@@ -19,7 +19,10 @@ script's `onscreen` lines, revealed in step with the narration phrases. All scen
 
 ## Footage props
 - **Coordinates are source pixels of the 1920x1080 recording** (the capture viewport is 1440x810 at 4/3 scale).
-  Measure with `node capture/measure.mjs <url> "<selector>"`; re-measure after any layout change.
+  Measure with `node capture/measure.mjs <url-or-file.html> "<selector>"`; re-measure after any layout change.
+- **1:1 videos show a 4:3 window** of the recording (about 33% larger UI text), centred on the current zoom focus.
+  Give every footage scene a first keyframe such as `{at: 0, x: 900, y: 500, scale: 1}` pointing at what matters;
+  in 1:1, zooms below ~1.33 change only the focus, larger ones zoom further. Check a 1:1 still of each footage scene.
 - `zooms: [{at, x, y, scale}]` - seconds from scene start; the frame eases between keyframes. Keep scale <= 1.6.
 - `annotations`: `circle` / `box` `{x,y,w,h}`, `arrow {from:[x,y], to:[x,y], bend?}`, `label {x,y,text,size?,rotate?}`;
   each has `at` and optional `until` (seconds).

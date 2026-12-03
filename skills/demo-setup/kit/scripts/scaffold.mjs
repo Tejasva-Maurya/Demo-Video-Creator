@@ -1,6 +1,6 @@
 // Creates (or updates) a Demo Video Studio workspace from the kit.
 // Usage: node <kit>/scripts/scaffold.mjs <workspaceDir> [--design=hand-drawn|clean-minimal|dark-tech]
-//        [--name="Creator Name"] [--links="linkedin.com/in/x,github.com/x"] [--update]
+//        [--name="Creator Name"] [--links="linkedin.com/in/x,github.com/x"] [--no-new-executables] [--local-only] [--update]
 // Never overwrites the user's scripts, footage, config or video specs; --update refreshes kit-owned files only.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -41,7 +41,14 @@ const copy = (src, dst, overwrite) => {
 
 let n = 0;
 for (const rel of KIT_OWNED) n += copy(path.join(kit, rel), path.join(ws, rel), update || !fs.existsSync(path.join(ws, rel)));
-for (const [from, to] of USER_OWNED) n += copy(path.join(kit, from), path.join(ws, to), false);
+// User-owned files are created on the first scaffold only: --update never re-adds files the user deleted
+// (e.g. after tools/remove_sample.mjs).
+const cfgFile = path.join(ws, 'demo.config.json');
+const sampleRemoved = fs.existsSync(cfgFile) && JSON.parse(fs.readFileSync(cfgFile, 'utf8')).sampleRemoved;
+if (!update) {
+  for (const [from, to] of USER_OWNED) n += copy(path.join(kit, from), path.join(ws, to), false);
+  if (sampleRemoved) for (const f of ['scripts/0-sample-story.json', 'studio/src/videos/sample.tsx']) fs.rmSync(path.join(ws, f), {force: true});
+}
 for (const d of ['assets/kokoro', 'studio/public/music', 'studio/public/footage', 'studio/public/vo', 'sandbox', 'out/final', 'out/thumbnails/upload',
   'out/_plan', 'linkedin']) fs.mkdirSync(path.join(ws, d), {recursive: true});
 
@@ -51,15 +58,23 @@ const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')
 if (opt('design')) cfg.design = opt('design');
 if (opt('name') !== undefined) cfg.creator.name = opt('name');
 if (opt('links') !== undefined) cfg.creator.links = opt('links').split(',').map((s) => s.trim()).filter(Boolean);
+cfg.constraints = {noNewExecutables: false, localOnly: false, ...(cfg.constraints || {})};
+if (args.includes('--no-new-executables')) cfg.constraints.noNewExecutables = true;
+if (args.includes('--local-only')) cfg.constraints.localOnly = true;
+delete cfg.fps; // fixed at 30 fps; older configs may still carry the key
 fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n');
 
 // Keep the workspace's own git (if any) from picking up heavy/generated folders.
 const gi = path.join(ws, '.gitignore');
-if (!fs.existsSync(gi)) fs.writeFileSync(gi, ['node_modules/', '.venv-tts/', 'assets/kokoro/', 'sandbox/', 'out/', 'studio/public/vo/', ''].join('\n'));
+if (!fs.existsSync(gi)) fs.writeFileSync(gi, ['node_modules/', '.venv-tts/', 'assets/kokoro/', 'sandbox/', 'vendor/', 'out/', 'studio/public/vo/', ''].join('\n'));
 
 console.log(`Workspace ready: ${ws} (${n} files copied, design: ${cfg.design})`);
 console.log('Next:');
-console.log('  1. cd studio && npm install            (set PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 first)');
-console.log('  2. python -m venv .venv-tts  &&  .venv-tts/Scripts/pip (macOS/Linux: .venv-tts/bin/pip) install kokoro-onnx soundfile');
+console.log(process.platform === 'win32'
+  ? '  1. cd studio; $env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; npm install      (PowerShell)'
+  : '  1. cd studio && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install');
+console.log(process.platform === 'win32'
+  ? '  2. python -m venv .venv-tts  &&  .venv-tts\\Scripts\\pip install kokoro-onnx soundfile'
+  : '  2. python3 -m venv .venv-tts  &&  .venv-tts/bin/pip install kokoro-onnx soundfile');
 console.log('  3. put kokoro-v1.0.onnx + voices-v1.0.bin in assets/kokoro/');
 console.log('  4. node tools/lib/config.mjs              (shows the detected ffmpeg / browser / python)');

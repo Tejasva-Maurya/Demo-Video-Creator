@@ -16,7 +16,7 @@ import {ASK_ORDER, BLAST_RADIUS} from '../data/codeassist';
 import {RoughArrow, RoughBox, RoughEllipse, RoughLayer, RoughLine} from '../doodle/Rough';
 import {makeVideo} from '../engine/ScriptVideo';
 import type {Script} from '../engine/timing';
-import {HAND, INK, LINKS, THEMES, makeTheme} from '../theme';
+import {HAND, INK, LINKS, makeTheme} from '../theme';
 import storyScript from '../../../scripts/1-codeassist-story.json';
 import featureScript from '../../../scripts/2-codeassist-features.json';
 

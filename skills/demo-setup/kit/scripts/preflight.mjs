@@ -12,7 +12,7 @@ const args = process.argv.slice(2);
 const ws = path.resolve(args.find((a) => !a.startsWith('--')) || process.cwd());
 const asJson = args.includes('--json');
 process.env.DEMO_WORKSPACE = ws;
-const {loadConfig, resolveTools, which} = await import(pathToFileURL(path.join(kit, 'tools', 'lib', 'config.mjs')).href);
+const {loadConfig, resolveTools, which, detectAnt} = await import(pathToFileURL(path.join(kit, 'tools', 'lib', 'config.mjs')).href);
 
 const cfg = loadConfig(ws);
 const tools = resolveTools(cfg);
@@ -31,7 +31,9 @@ const verOk = (txt, major, minor) => {
   const m = String(txt).match(/(\d+)\.(\d+)/);
   return m ? Number(m[1]) > major || (Number(m[1]) === major && Number(m[2]) >= minor) : false;
 };
-const skillDirs = [path.join(os.homedir(), '.claude', 'skills'), path.join(ws, '.claude', 'skills')];
+// Personal, workspace and parent-project skill folders (plugin installs are not visible here - reported as optional).
+const skillDirs = [path.join(os.homedir(), '.claude', 'skills'), path.join(ws, '.claude', 'skills'), path.join(ws, '..', '.claude', 'skills'),
+  path.join(process.cwd(), '.claude', 'skills')];
 
 function check(item) {
   const c = item.check;
@@ -45,7 +47,7 @@ function check(item) {
   if (c === 'ffmpeg') return tools.ffmpeg && tools.ffprobe ? {status: 'ok', detail: tools.ffmpeg} : {status: 'missing', detail: tools.ffmpeg ? 'ffprobe not found' : 'not found'};
   if (c === 'chrome') return tools.chrome ? {status: 'ok', detail: tools.chrome} : {status: 'missing', detail: 'no Chrome/Edge found'};
   if (c === 'git' || c === 'ant') {
-    const p = (c === 'ant' && cfg.paths.ant) || which(c);
+    const p = c === 'ant' ? detectAnt(cfg) : which(c);
     return p ? {status: 'ok', detail: p} : {status: 'missing', detail: 'not on PATH'};
   }
   if (c.startsWith('pip:')) {
@@ -84,7 +86,8 @@ for (const g of req.groups) {
 if (asJson) {
   console.log(JSON.stringify({workspace: ws, scaffolded, os: osKey, design: cfg.design, results}, null, 2));
 } else {
-  console.log(`# Demo Video Studio - requirements check\n\nWorkspace: \`${ws}\` · OS: ${osKey} · workspace set up: ${scaffolded ? 'yes' : 'not yet'}\n`);
+  console.log(`# Demo Video Studio - requirements check\n\nWorkspace: \`${ws}\` · OS: ${osKey} · workspace set up: ${scaffolded ? 'yes' : 'not yet'}` +
+    ` · rules: ${cfg.constraints.noNewExecutables ? 'no new executables' : 'new programs allowed'}, ${cfg.constraints.localOnly ? 'local only' : 'network allowed'}\n`);
   let group = '';
   for (const r of results) {
     if (r.group !== group) {

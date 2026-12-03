@@ -1,8 +1,8 @@
 // EXAMPLE from a real project (3 AI-built tools). Paths assume it lives in studio/src/videos/ of a workspace,
 // with its scripts in <workspace>/scripts/ and its clips in studio/public/footage/<tool>/.
-import {BLAST_RADIUS} from '../data/codeassist';
+import {BLAST_RADIUS} from '../data/codeassist'; // = examples/data-codeassist.ts copied to studio/src/data/codeassist.ts
 import {THEMES, makeTheme} from '../theme';
-import type {ThumbSpec} from './Thumbnail';
+import type {ThumbSpec} from '../thumbs/Thumbnail';
 
 // One thumbnail per video (rendered at 1920x1080 and 1080x1080). Footage moments are seconds into each clip.
 
@@ -65,7 +65,7 @@ export const THUMBS: Record<string, ThumbSpec> = {
     headline: ['One-line plot →', 'full chapter'],
     highlight: 'full chapter',
     sub: '7-step AI pipeline · live streaming · consistent characters',
-    media: {kind: 'footage', footage: {clip: 'footage/novelforge/generate.mp4', at: 32, zoom: {x: 1000, y: 860, scale: 1.85}}},
+    media: {kind: 'footage', footage: {clip: 'footage/novelforge/generate.mp4', at: 32, zoom: {x: 1000, y: 860, scale: 1.6}}},
     character: {lib: 'simple-characters', item: 'Idea'},
     dark: true,
   },

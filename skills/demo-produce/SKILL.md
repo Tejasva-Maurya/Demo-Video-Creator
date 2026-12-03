@@ -5,14 +5,16 @@ license: MIT
 allowed-tools: Bash Read Write Edit Glob Grep AskUserQuestion SendUserFile
 metadata:
   suite: demo-video-studio
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Demo produce: assemble -> silent drafts -> voice + music -> master
 
 KIT = `${CLAUDE_SKILL_DIR}/../demo-setup/kit`. Worked examples: `${CLAUDE_SKILL_DIR}/examples/videos/*.tsx`
 (story + feature specs for three tools and a teaser), `examples/thumbs-specs.ts`, `examples/data-codeassist.ts`.
-Start from the workspace's `studio/src/videos/sample.tsx` - it is the minimal pattern. Scene catalogue:
+Start from the workspace's `studio/src/videos/sample.tsx` - it is the minimal pattern. To reuse an example, copy it into
+`studio/src/videos/` and fix its imports (`data-codeassist.ts` -> `studio/src/data/codeassist.ts`; thumbnails import
+`ThumbSpec` from `'../thumbs/Thumbnail'`). Scene catalogue:
 `${CLAUDE_SKILL_DIR}/../demo-design/reference.md`. Run everything from the workspace.
 
 ## 1. One spec per script
@@ -28,8 +30,10 @@ export const MyToolStory = makeVideo({
   renderScene: (scene) => { switch (scene.id) { case 'pain': return <WhiteboardScene .../>; /* one case per scene id */ } },
 });
 ```
-Register it in `studio/src/Root.tsx` twice - `<Id>-16x9` (1920x1080) and `<Id>-1x1` (1080x1080) - copying the sample's
-`<Composition ... calculateMetadata={X.calculateMetadata} defaultProps={EMPTY} />` lines. The `-16x9`/`-1x1` suffixes matter.
+Register it in `studio/src/Root.tsx` (inside the `Videos` folder) twice - `<Id>-16x9` (1920x1080) and `<Id>-1x1`
+(1080x1080) - using the commented template at the top of the file. The `-16x9`/`-1x1` suffixes matter, and file names
+come from the id: `MyToolStory-16x9` -> `out/draft-my-tool-story-16x9.mp4` -> `out/final/my-tool-story-16x9.mp4`.
+When the first real video is registered, run `node tools/remove_sample.mjs`.
 Typecheck: `cd studio && npx tsc --noEmit`.
 
 Timing is automatic: scenes last as long as their narration (+ lead/tail), at least `minSeconds[id]`; before the
@@ -40,9 +44,11 @@ voiceover exists, lengths are estimated from word count. Transitions overlap sce
 2. Stills first: `node tools/scene_frames.mjs scripts/<id>.json '{"dashboard":7}'` prints a frame per scene, then
    `node tools/render.mjs --still <Id>-16x9 out/_plan/<id>-<scene>.png --frame=<n>` for each. Read them: text
    overflow, annotation positions, empty footage, wrong character. Check the 1:1 version of the busiest scenes too.
-3. Render: `node tools/render.mjs <Id>-16x9 <Id>-1x1` -> `out/draft-<id>-16x9.mp4` (retries Chrome start-up timeouts).
-4. Contact sheet of the whole draft: `node capture/frames.mjs out/draft-<id>-16x9.mp4 --fps=0.5`.
-Show the user the drafts (SendUserFile) and get approval of pacing and visuals before voice.
+3. Render: `node tools/render.mjs <Id>-16x9 <Id>-1x1` -> `out/draft-<kebab-id>-16x9.mp4`, e.g. `MyToolStory-16x9` ->
+   `out/draft-my-tool-story-16x9.mp4` (retries Chrome start-up timeouts).
+4. Contact sheet of the whole draft: `node capture/frames.mjs out/draft-<kebab-id>-16x9.mp4 --fps=0.5`.
+Show the user the drafts (with SendUserFile in the Claude desktop app; elsewhere (terminal CLI, IDE) give the file paths so they can open them, and Read the images yourself to describe them) and get approval of pacing and visuals before voice.
+Silent drafts have no audio track - `master.mjs` skips them until voice/music are added.
 
 ## 3. Voiceover (local Kokoro)
 ```
@@ -65,11 +71,11 @@ it never pumps, 1 s fade-in, 1.8 s fade-out.
 
 ## 5. Final render + master ★
 ```
-node tools/render.mjs --all                       # or list ids; re-render only what changed
-node tools/master.mjs                             # every out/draft-*.mp4 -> out/final/<id>.mp4 at -14 LUFS, video copied
+node tools/render.mjs --all                       # every video (not Thumb-* stills, not the sample); or list ids
+node tools/master.mjs                             # every out/draft-*.mp4 with audio -> out/final/<kebab-id>.mp4 at -14 LUFS
 ```
 Final check per file (ffprobe): one video + one audio stream, expected duration, integrated loudness about -14 LUFS,
-no long silent gaps except intended ones. Send 1-2 finals to the user for sign-off.
+no long silent gaps except intended ones. Share 1-2 finals with the user for sign-off (file paths if SendUserFile is unavailable).
 
 ## Rules
 - Labels must stay honest: if an AI feature was recorded with a different backend, show it on screen

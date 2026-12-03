@@ -20,13 +20,20 @@ export const DEFAULT_CONFIG = {
   constraints: {noNewExecutables: false, localOnly: false},
   design: 'hand-drawn',
   voices: {story: 'af_heart', features: 'am_michael', teaser: 'am_michael'},
-  fps: 30,
 };
 
 export function loadConfig(workspace = WORKSPACE) {
   const file = path.join(workspace, 'demo.config.json');
   let user = {};
-  if (fs.existsSync(file)) user = JSON.parse(fs.readFileSync(file, 'utf8'));
+  if (fs.existsSync(file)) {
+    try {
+      user = JSON.parse(fs.readFileSync(file, 'utf8'));
+    } catch (e) {
+      console.error(`✗ ${file} is not valid JSON: ${e.message}\n` +
+        '  Tip: write Windows paths with forward slashes (C:/tools/ffmpeg/bin) or doubled backslashes (C:\\\\tools\\\\ffmpeg).');
+      process.exit(1);
+    }
+  }
   return {
     ...DEFAULT_CONFIG,
     ...user,
@@ -45,25 +52,38 @@ const exists = (p) => {
   }
 };
 
-/** First match of `name` on PATH (where/which), or ''. */
-export function which(name) {
+/** Every match of `name` on PATH (where / which -a), in order. */
+export function whichAll(name) {
   try {
-    const out = execFileSync(IS_WIN ? 'where' : 'which', [name], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']});
-    return out.split(/\r?\n/).map((s) => s.trim()).find(exists) || '';
+    const out = execFileSync(IS_WIN ? 'where' : 'which', IS_WIN ? [name] : ['-a', name], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']});
+    return [...new Set(out.split(/\r?\n/).map((s) => s.trim()).filter(exists))];
   } catch {
-    return '';
+    return [];
   }
 }
 
+/** First match of `name` on PATH, or ''. */
+export const which = (name) => whichAll(name)[0] || '';
+
 const firstExisting = (cands) => cands.find(exists) || '';
+
+const isDir = (p) => {
+  try {
+    return Boolean(p) && fs.statSync(p).isDirectory();
+  } catch {
+    return false;
+  }
+};
 
 export function detectFfmpeg(cfg = loadConfig()) {
   const pick = (tool) => {
     const fromCfg = cfg.paths[tool];
     if (exists(fromCfg)) return fromCfg;
-    // A configured ffmpeg folder/binary also tells us where ffprobe lives.
-    const sibling = cfg.paths.ffmpeg && path.join(path.dirname(cfg.paths.ffmpeg), tool + EXE);
-    if (exists(sibling)) return sibling;
+    // paths.ffmpeg may be the binary, its folder, or the folder that contains bin/ - ffprobe is looked up next to it.
+    const base = cfg.paths.ffmpeg;
+    const dirs = isDir(base) ? [base, path.join(base, 'bin')] : base ? [path.dirname(base)] : [];
+    const sibling = dirs.map((d) => path.join(d, tool + EXE)).find(exists);
+    if (sibling) return sibling;
     const local = process.env.LOCALAPPDATA || '';
     return (
       which(tool) ||
@@ -105,11 +125,34 @@ export function detectPython(cfg = loadConfig()) {
   const venv = path.join(WORKSPACE, '.venv-tts', IS_WIN ? 'Scripts' : 'bin', 'python' + EXE);
   if (exists(venv)) return venv;
   for (const name of IS_WIN ? ['python', 'python3'] : ['python3', 'python']) {
-    const p = which(name);
-    if (p && !/WindowsApps/i.test(p)) return p; // skip the Microsoft Store stub
+    const p = whichAll(name).find((c) => !/WindowsApps/i.test(c)); // skip the Microsoft Store stub
+    if (p) return p;
+  }
+  if (IS_WIN) {
+    // The python.org installer does not add Python to PATH by default: ask the py launcher, then look in the usual folders.
+    try {
+      const p = execFileSync('py', ['-3', '-c', 'import sys; print(sys.executable)'], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 15000}).trim();
+      if (exists(p)) return p;
+    } catch {
+      /* no py launcher */
+    }
+    const roots = [path.join(process.env.LOCALAPPDATA || '', 'Programs', 'Python'), process.env.ProgramFiles || 'C:\\Program Files'];
+    for (const root of roots) {
+      let dirs = [];
+      try {
+        dirs = fs.readdirSync(root).filter((d) => /^Python3\d+$/i.test(d)).sort((a, b) => Number(b.slice(7)) - Number(a.slice(7)));
+      } catch {
+        /* folder missing */
+      }
+      const hit = dirs.map((d) => path.join(root, d, 'python.exe')).find(exists);
+      if (hit) return hit;
+    }
   }
   return '';
 }
+
+/** The optional Anthropic CLI: ANT env var -> paths.ant -> PATH. */
+export const detectAnt = (cfg = loadConfig()) => [process.env.ANT, cfg.paths.ant].find(exists) || which('ant');
 
 export function resolveTools(cfg = loadConfig()) {
   const {ffmpeg, ffprobe} = detectFfmpeg(cfg);

@@ -1,6 +1,7 @@
 // Records the CodeAssist docs-viewer clips (eShop's generated docs, served read-only on :4173)
 // into studio/public/footage/codeassist/*.mp4.  Usage: node capture/codeassist-viewer.mjs [clip ...]
 import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {launch} from './lib/stage.mjs';
 import {startRecording} from './lib/recorder.mjs';
 
@@ -121,7 +122,7 @@ for (const name of wanted.length ? wanted : Object.keys(CLIPS)) {
   const s = await launch();
   try {
     const rec = await CLIPS[name](s);
-    const info = await rec.stop(new URL(`${name}.mp4`, OUT).pathname.replace(/^\/(\w:)/, '$1'));
+    const info = await rec.stop(fileURLToPath(new URL(`${name}.mp4`, OUT)));
     console.log(`${name}: ${info.seconds.toFixed(1)}s, ${info.frames} frames`);
   } catch (e) {
     console.error(`${name}: FAILED - ${e.message}`);

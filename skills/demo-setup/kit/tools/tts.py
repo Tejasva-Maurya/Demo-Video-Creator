@@ -6,12 +6,15 @@ Output: studio/public/vo/<video>/<scene>.wav  (one file per scene, phrases joine
         studio/public/vo/<video>/timings.json  (scene durations + per-phrase start/end, for captions)
 
 Usage:  <python> -I tools/tts.py scripts/<id>.json   (python from demo.config.json paths.python or .venv-tts)
+Voice:  the script's "voice"; if missing, demo.config.json voices.story / voices.features / voices.teaser by the file
+        name (…-story / …-features / …-teaser), else am_michael.
 Model files expected in assets/kokoro/: kokoro-v1.0.onnx and voices-v1.0.bin
 """
 
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -19,7 +22,14 @@ import numpy as np
 import soundfile as sf
 from kokoro_onnx import Kokoro
 
-ROOT = Path(__file__).resolve().parents[1]
+# Windows consoles default to a legacy code page and `-I` ignores PYTHONIOENCODING: force UTF-8 output.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8")
+    except (AttributeError, ValueError):
+        pass
+
+ROOT = Path(os.environ.get("DEMO_WORKSPACE") or Path(__file__).resolve().parents[1])
 MODEL_DIR = ROOT / "assets" / "kokoro"
 PHRASE_GAP_S = 0.18  # breath between phrases
 SCENE_TAIL_S = 0.35  # silence at the end of each scene
@@ -70,11 +80,23 @@ def _match_input_types(kokoro: Kokoro) -> None:
     kokoro.sess.run = run
 
 
+def default_voice(video_id: str) -> str:
+    """Fallback voice from demo.config.json `voices`, picked by the script's kind (story / features / teaser)."""
+    try:
+        voices = json.loads((ROOT / "demo.config.json").read_text(encoding="utf-8")).get("voices", {})
+    except (OSError, ValueError):
+        voices = {}
+    for kind in ("story", "features", "teaser"):
+        if kind in video_id and voices.get(kind):
+            return voices[kind]
+    return "am_michael"
+
+
 def main(script_path: str) -> None:
     script_file = Path(script_path).resolve()
     script = json.loads(script_file.read_text(encoding="utf-8"))
     video_id = script_file.stem
-    voice = script.get("voice", "am_michael")
+    voice = script.get("voice") or default_voice(video_id)
     speed = float(script.get("speed", 1.0))
 
     kokoro = Kokoro(str(MODEL_DIR / "kokoro-v1.0.onnx"), str(MODEL_DIR / "voices-v1.0.bin"))

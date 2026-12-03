@@ -5,7 +5,7 @@ license: MIT
 allowed-tools: Bash Read Write Edit Glob Grep SendUserFile
 metadata:
   suite: demo-video-studio
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Demo social pack: thumbnails + LinkedIn captions
@@ -40,7 +40,8 @@ node tools/thumbs.mjs          # -> out/thumbnails/<video>-<ratio>.png + out/thu
 ```
 Pick the frame (`at`) from the video's strongest moment (use `capture/frames.mjs` on the clip). Check: headline
 readable at phone size, nothing important under the "built with Claude" note, the name (from config) not clashing.
-Send the 16:9 and 1:1 of one video for approval before rendering the rest.
+Share the 16:9 and 1:1 of one video for approval before rendering the rest (SendUserFile in the desktop app, file paths
+elsewhere). The bundled sample's thumbnails are skipped unless `--include-sample`.
 
 ## 2. LinkedIn captions -> `linkedin/LINKEDIN_CAPTIONS.md`
 Structure (follow the example file):

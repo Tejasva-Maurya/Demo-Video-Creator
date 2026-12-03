@@ -104,21 +104,25 @@ export const FootageScene: React.FC<{
 }> = ({scene, theme, clip, trimBefore, playbackRate, zooms, annotations, url}) => {
   const {fps} = useVideoConfig();
   const {square, u, width} = useLayout();
-  const fw = (square ? 1000 : 1320) * u;
+  // 1:1: a 4:3 window (crop around the zoom focus, ~33% larger UI) uses the square's height; set a zoom keyframe's x/y to
+  // choose what it shows. 16:9: the whole recording.
+  const fw = (square ? 960 : 1320) * u;
   const fx = (width - fw) / 2;
-  const fy = (square ? 250 : 70) * u;
+  const fy = (square ? 178 : 70) * u;
   const notes = ['#ffe873', '#b8f2c9', '#ffd0e0', '#c9e4ff'];
   return (
     <Paper tint={theme.tint}>
       <Footage clip={clip} trimBefore={trimBefore} playbackRate={playbackRate} width={fw} x={fx} y={fy} zooms={zooms}
-        annotations={annotations} url={url} accent={theme.accent} />
+        annotations={annotations} url={url} accent={theme.accent} aspect={square ? 4 / 3 : 16 / 9} />
       {scene.onscreen.map((text, i) => (
         <div
           key={i}
           style={{
             position: 'absolute',
             ...(square
-              ? {left: (60 + i * 330) * u, top: (60 + (i % 2) * 30) * u}
+              ? i % 2 === 0
+                ? {left: 36 * u, top: (34 + Math.floor(i / 2) * 64) * u}
+                : {right: 36 * u, top: (92 + Math.floor(i / 2) * 64) * u}
               : i % 2 === 0
                 ? {left: 40 * u, top: (30 + i * 46) * u}
                 : {right: 40 * u, top: (40 + i * 30) * u}),
@@ -168,7 +172,7 @@ export const BadgesScene: React.FC<{scene: TimedScene; theme: ToolTheme; charact
 };
 
 // ---------------------------------------------------------------------------------------------------------------
-/** "Built with Claude" scene: heading + counters parsed from "29 dev plans · 41 test files". */
+/** Stats scene: heading + counters parsed from a line like "880 files · 352 classes" (use measured, stable numbers only). */
 export const StatsScene: React.FC<{scene: TimedScene; theme: ToolTheme; footnote?: string}> = ({scene, theme, footnote}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();

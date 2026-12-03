@@ -2,13 +2,14 @@
 // into studio/public/footage/novelforge/*.mp4.   Usage: node capture/novelforge.mjs <clip> [clip ...]
 // Clips run against live state, in this order: generate → review → tour → settings.
 import fs from 'node:fs';
+import {fileURLToPath} from 'node:url';
 import {launch} from './lib/stage.mjs';
 import {startRecording} from './lib/recorder.mjs';
 
 const BASE = process.env.NOVELFORGE_URL || 'http://127.0.0.1:8010';
 const OUT = new URL('../studio/public/footage/novelforge/', import.meta.url);
 fs.mkdirSync(OUT, {recursive: true});
-const outPath = (name) => new URL(`${name}.mp4`, OUT).pathname.replace(/^\/(\w:)/, '$1');
+const outPath = (name) => fileURLToPath(new URL(`${name}.mp4`, OUT));
 
 const PLOT_BEFORE = 'Following the lantern\'s light, ';
 const MENTION = 'Ari'; // typed after "@": picks the existing Aria character from the mention list

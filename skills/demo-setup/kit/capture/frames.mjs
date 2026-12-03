@@ -25,7 +25,10 @@ const out = opt('out', path.join('out', '_plan', path.basename(clip, path.extnam
 fs.mkdirSync(path.dirname(out), {recursive: true});
 
 // drawtext needs a font file on some builds; fall back to an untimestamped sheet if it fails.
-const font = process.platform === 'win32' ? 'C\\:/Windows/Fonts/arial.ttf' : process.platform === 'darwin' ? '/System/Library/Fonts/Helvetica.ttc' : '';
+const LINUX_FONTS = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/share/fonts/dejavu/DejaVuSans.ttf',
+  '/usr/share/fonts/TTF/DejaVuSans.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf'];
+const font = process.platform === 'win32' ? 'C\\:/Windows/Fonts/arial.ttf' : process.platform === 'darwin' ? '/System/Library/Fonts/Helvetica.ttc'
+  : LINUX_FONTS.find((f) => fs.existsSync(f)) || '';
 const stamp = font ? `,drawtext=fontfile='${font}':text='%{pts\\:hms}':x=8:y=8:fontsize=26:fontcolor=red:box=1` : '';
 let r = spawnSync(ffmpeg, ['-v', 'error', '-y', '-i', clip, '-vf', `fps=${fps},scale=384:-1${stamp},tile=${cols}x${rows}`, '-frames:v', '1', out], {encoding: 'utf8'});
 if (r.status !== 0) r = spawnSync(ffmpeg, ['-v', 'error', '-y', '-i', clip, '-vf', `fps=${fps},scale=384:-1,tile=${cols}x${rows}`, '-frames:v', '1', out], {encoding: 'utf8'});

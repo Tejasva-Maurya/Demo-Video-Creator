@@ -5,7 +5,7 @@ license: MIT
 allowed-tools: Bash Read Write Edit Glob AskUserQuestion
 metadata:
   suite: demo-video-studio
-  version: 1.0.0
+  version: 1.1.0
 ---
 
 # Demo setup: requirements check, fetch, config, scaffold
@@ -38,15 +38,19 @@ For each group with missing items, ask with AskUserQuestion (one question per gr
 - **"Skip"** - only for optional items (music can also be added later)
 
 Rules when you fetch:
-- **Repos**: clone into a new empty folder `<workspace>/vendor/<name>` (never into the skills folder or a tool repo).
-  Repos are references only; nothing in them is executed.
+- **Repos**: clone into a new empty folder `<workspace>/vendor/<name>` (never into a tool repo). Repos are references
+  only; nothing in them is executed. Exception: the optional Remotion agent skills - after cloning to `vendor/`, copy only
+  its `skills/*` folders into the user's Claude skills folder, and only if they agree.
 - **Kokoro model files** (data, not programs), from the kokoro-onnx `model-files-v1.0` release:
   `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx` and
   `.../voices-v1.0.bin` into `<workspace>/assets/kokoro/` (~350 MB total; tell the user the size first).
-- **Python packages**: create `<workspace>/.venv-tts` and install `kokoro-onnx soundfile` there
-  (`python -m venv .venv-tts`, then `.venv-tts/Scripts/pip` on Windows or `.venv-tts/bin/pip` on macOS/Linux).
-- **npm packages**: `cd <workspace>/studio && npm install` with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`
-  (the kit uses the installed Chrome/Edge; no browser download).
+- **Python packages**: create `<workspace>/.venv-tts` with the Python the preflight found and install `kokoro-onnx soundfile`
+  there - Windows: `<python> -m venv .venv-tts` then `.venv-tts\Scripts\pip install kokoro-onnx soundfile`;
+  macOS/Linux: `python3 -m venv .venv-tts` then `.venv-tts/bin/pip install kokoro-onnx soundfile`.
+- **npm packages**: in `<workspace>/studio`, with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` set (the kit uses the installed
+  Chrome/Edge; no browser download): PowerShell `$env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; npm install`, bash/zsh
+  `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install`. The kit tools always use this local install and never fetch
+  Remotion from the registry; if `studio/node_modules` is missing they say so.
 - **Programs** (ffmpeg, Node, Python, the optional `ant` CLI): prefer the OS package manager command from the
   table. **If the brief says "no new executables", do not download or install any program** - ask the user for
   the path of an existing one and put it in `demo.config.json` `paths`. For a downloaded program, verify its
@@ -60,16 +64,20 @@ Ask (if not already known from the brief):
 - machine rules: `noNewExecutables`, `localOnly`
 
 Paths left empty are auto-detected each run (PATH, common install folders, `.venv-tts`). Fill `paths.*` only for
-tools that are not detected (e.g. an ffmpeg folder that is not on PATH).
+tools that are not detected (e.g. an ffmpeg folder that is not on PATH - the binary, its `bin` folder or the folder
+above `bin` all work). In JSON write Windows paths with forward slashes (`C:/tools/ffmpeg/bin`) or doubled backslashes.
 
 ## 5. Scaffold the workspace
 ```
-node "${CLAUDE_SKILL_DIR}/kit/scripts/scaffold.mjs" <workspace> --design=hand-drawn --name="<name or empty>" --links="<a,b>"
+node "${CLAUDE_SKILL_DIR}/kit/scripts/scaffold.mjs" <workspace> --design=hand-drawn --name="<name or empty>" --links="<a,b>" \
+  [--no-new-executables] [--local-only]
 ```
 - Creates `studio/` (Remotion project), `capture/`, `tools/`, `scripts/`, `sandbox/`, `assets/kokoro/`,
   `studio/public/{music,footage,vo}`, `out/{final,thumbnails/upload,_plan}`, `linkedin/`, `demo.config.json`, `.gitignore`.
 - Never overwrites the user's scripts, video specs, footage or config. `--update` refreshes kit-owned files only
-  (components, engine, tools) - use it after updating the skills.
+  (components, engine, tools, `style.ts`) - use it after updating the skills; it never re-adds files the user deleted.
+- `--no-new-executables` / `--local-only` record the machine rules in `constraints`. With `noNewExecutables` the render
+  tools refuse to let Remotion download a browser and stop with a clear message instead.
 - Then run the installs from step 3 (npm, venv) and re-run the preflight: everything required should be ✅.
 
 ## 6. Self-test (recommended on a new machine)
@@ -80,6 +88,8 @@ node tools/clip_durations.mjs
 node tools/render.mjs SampleStory-16x9    # -> out/draft-sample-story-16x9.mp4 (silent)
 ```
 Optional voice test: `<python> -I tools/tts.py scripts/0-sample-story.json` then render again.
+The sample (TaskPilot, a fictional app) is skipped by `review.mjs`, `render.mjs --all`, `thumbs.mjs` and `master.mjs`;
+remove it for good with `node tools/remove_sample.mjs` once real videos exist.
 If a step fails, see [reference.md](reference.md).
 
 ## Config reference (`<workspace>/demo.config.json`)
@@ -89,8 +99,9 @@ If a step fails, see [reference.md](reference.md).
   "design": "hand-drawn",
   "voices": {"story": "af_heart", "features": "am_michael", "teaser": "am_michael"},
   "constraints": {"noNewExecutables": false, "localOnly": false},
-  "paths": {"ffmpeg": "", "ffprobe": "", "chrome": "", "python": "", "ant": ""},
-  "fps": 30
+  "paths": {"ffmpeg": "", "ffprobe": "", "chrome": "", "python": "", "ant": ""}
 }
 ```
-`DEMO_WORKSPACE` env var overrides the workspace location for the tools.
+- `voices` is the fallback when a script has no `"voice"` (picked by file name: `-story`, `-features`, `-teaser`).
+- Video is always 30 fps (compositions and timing math assume it).
+- `DEMO_WORKSPACE` overrides the workspace location for the Node tools and `tts.py` (the studio always uses `../`).

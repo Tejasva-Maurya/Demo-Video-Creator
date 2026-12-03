@@ -81,23 +81,30 @@ export const Footage: React.FC<{
   url?: string;
   ink?: string;
   accent?: string; // tool colour, used by the dark-tech glow frame
-}> = ({clip, trimBefore = 0, playbackRate = 1, width, x, y, zooms = [], annotations = [], url = '', ink = STYLE.ink, accent = '#38bdf8'}) => {
+  /** Window shape (width / height of the visible area). Default 16/9 shows the whole recording; a narrower window (e.g. 4/3
+   *  in 1:1 videos) shows a crop around the current zoom focus at a larger size, so UI text stays readable on phones. */
+  aspect?: number;
+}> = ({clip, trimBefore = 0, playbackRate = 1, width, x, y, zooms = [], annotations = [], url = '', ink = STYLE.ink, accent = '#38bdf8',
+  aspect = SRC_W / SRC_H}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
   const t = frame / fps;
   const bar = Math.round(width * 0.03);
   const innerW = width - 8;
-  const innerH = (innerW * SRC_H) / SRC_W;
+  const win = Math.min(aspect, SRC_W / SRC_H); // never wider than the recording
+  const innerH = innerW / win;
   const k = innerW / SRC_W; // source px -> screen px at zoom 1
   const z = zoomAt(zooms, t);
+  // A narrower window needs a base zoom so the recording still fills it; scene zooms only add once they exceed it.
+  const S = Math.max(z.scale, SRC_W / SRC_H / win);
   // Keep the focus point centred, but never pan past the source edges.
-  const vw = SRC_W / z.scale;
-  const vh = SRC_H / z.scale;
+  const vw = SRC_W / S;
+  const vh = innerH / k / S;
   const cx = Math.min(Math.max(z.x, vw / 2), SRC_W - vw / 2);
   const cy = Math.min(Math.max(z.y, vh / 2), SRC_H - vh / 2);
-  const tx = -(cx - vw / 2) * z.scale * k;
-  const ty = -(cy - vh / 2) * z.scale * k;
-  const toScreen = (sx: number, sy: number): [number, number] => [sx * z.scale * k + tx, sy * z.scale * k + ty];
+  const tx = -(cx - vw / 2) * S * k;
+  const ty = -(cy - vh / 2) * S * k;
+  const toScreen = (sx: number, sy: number): [number, number] => [sx * S * k + tx, sy * S * k + ty];
   const drawP = (at: number) => interpolate(t, [at, at + 0.55], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const height = bar + innerH + 8;
   const clipSeconds = (clipDurations as Record<string, number>)[clip] ?? Infinity;
@@ -112,7 +119,7 @@ export const Footage: React.FC<{
           : {background: '#fff', borderRadius: 8, boxShadow: '0 22px 50px rgba(0,0,0,0.18)'})}} />
       <div style={{position: 'absolute', left: 4, top: bar, width: innerW, height: innerH, overflow: 'hidden',
         borderRadius: STYLE.frame === 'rough' ? 0 : '0 0 10px 10px'}}>
-        <div style={{position: 'absolute', left: tx, top: ty, width: innerW * z.scale, height: innerH * z.scale}}>
+        <div style={{position: 'absolute', left: tx, top: ty, width: innerW * S, height: (innerW * S * SRC_H) / SRC_W}}>
           {/* If the scene outlasts the clip, hold its last frame instead of going blank. */}
           <Freeze frame={freezeAt} active={frame >= freezeAt}>
             <Video src={staticFile(clip)} trimBefore={Math.round(trimBefore * fps)} playbackRate={playbackRate} muted

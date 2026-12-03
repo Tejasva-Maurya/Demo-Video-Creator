@@ -6,7 +6,7 @@ import {FootageScene, HeadlineScene, OutroScene, StatsScene, TitleScene, Whitebo
 import {RoughBox, RoughLayer, RoughLine} from '../doodle/Rough';
 import {makeVideo} from '../engine/ScriptVideo';
 import type {Script} from '../engine/timing';
-import {HAND, INK, LINKS, THEMES, makeTheme} from '../theme';
+import {HAND, INK, LINKS, makeTheme} from '../theme';
 import storyScript from '../../../scripts/5-novelforge-story.json';
 import featureScript from '../../../scripts/6-novelforge-features.json';
 

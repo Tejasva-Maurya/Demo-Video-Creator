@@ -6,6 +6,8 @@ import path from 'node:path';
 
 import {loadConfig, detectFfmpeg, requireTool} from '../../tools/lib/config.mjs';
 
+const SCALE = 4 / 3; // keep in sync with stage.mjs (1440x810 viewport -> 1920x1080 output)
+
 export const FFMPEG = requireTool('ffmpeg', process.env.FFMPEG || detectFfmpeg(loadConfig()).ffmpeg);
 
 export async function startRecording(page, {quality = 92} = {}) {
@@ -22,7 +24,11 @@ export async function startRecording(page, {quality = 92} = {}) {
     }
   });
   const vp = page.viewportSize();
+  // Headless Chrome's screencast always delivers frames at the CSS viewport size (1440x810), whatever the device
+  // scale factor; the encoder below upscales them (lanczos) to the 4/3 output size so files are true 1920x1080.
   await cdp.send('Page.startScreencast', {format: 'jpeg', quality, maxWidth: vp.width, maxHeight: vp.height, everyNthFrame: 1});
+  const outW = Math.round((vp.width * SCALE) / 2) * 2;
+  const outH = Math.round((vp.height * SCALE) / 2) * 2;
 
   return {
     async stop(outFile, {fps = 30} = {}) {
@@ -47,13 +53,13 @@ export async function startRecording(page, {quality = 92} = {}) {
       const r = spawnSync(
         FFMPEG,
         ['-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', path.join(tmp, 'list.ffconcat'),
-         '-vf', `fps=${fps},format=yuv420p,scale=trunc(iw/2)*2:trunc(ih/2)*2`,
+         '-vf', `fps=${fps},scale=${outW}:${outH}:flags=lanczos,format=yuv420p`,
          '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-movflags', '+faststart', path.resolve(outFile)],
         {encoding: 'utf8'},
       );
       fs.rmSync(tmp, {recursive: true, force: true});
       if (r.status !== 0) throw new Error(`ffmpeg failed: ${r.stderr || r.error}`);
-      return {frames: frames.length, seconds: frames.at(-1).t - frames[0].t};
+      return {frames: frames.length, seconds: Math.max(stopT, frames.at(-1).t) - frames[0].t}; // full clip length incl. held tail
     },
   };
 }

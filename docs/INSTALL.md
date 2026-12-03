@@ -71,8 +71,9 @@ The repo is also a Claude Code plugin marketplace (`.claude-plugin/marketplace.j
 claude plugin marketplace add <your-github-user>/demo-video-studio
 claude plugin install demo-video-studio@demo-video-studio
 ```
-Inside Claude Code the same works as `/plugin marketplace add ...` and `/plugin install ...`; on Claude Code
-2.1.275 or later one line does both: `/plugin install demo-video-studio --marketplace <your-github-user>/demo-video-studio`.
+Inside Claude Code the same works as `/plugin marketplace add ...` and `/plugin install ...`. One line does both:
+`/plugin install demo-video-studio --marketplace <your-github-user>/demo-video-studio` inside Claude Code (2.1.275+), or
+`claude plugin install demo-video-studio --marketplace <your-github-user>/demo-video-studio` in a terminal (2.1.292+).
 With the plugin, skills are namespaced: `/demo-video-studio:make-demo` (asking in plain words works the same).
 
 **Releasing updates:** bump `version` in `.claude-plugin/plugin.json`, commit, push. Users run
@@ -91,8 +92,11 @@ a team in your organization.
 
 Collaborators then either:
 - clone it with their own GitHub access (`gh auth login` or an SSH key) and follow Route 1, or
-- add it as a plugin marketplace: `claude plugin marketplace add <your-github-user>/demo-video-studio` - this uses
-  their git credentials, so private repos work once they can `git clone` it.
+- add it as a plugin marketplace: `claude plugin marketplace add <your-github-user>/demo-video-studio`. Claude Code runs
+  git non-interactively with the machine's existing credentials, so set them up first:
+  - HTTPS: `gh auth login` **and** `gh auth setup-git` (a token in `GITHUB_TOKEN` alone is not used), or
+  - SSH: a key without a passphrase prompt (loaded in ssh-agent) and github.com in `known_hosts`.
+  Set `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` to skip the SSH attempt.
 
 ---
 
@@ -105,7 +109,7 @@ Collaborators then either:
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
-| `/make-demo` not listed | Folders must be directly under `skills/` (`~/.claude/skills/make-demo/SKILL.md`), not nested one level deeper. Restart Claude Code. |
+| `/make-demo` not listed | Folders must be directly under `skills/` (`~/.claude/skills/make-demo/SKILL.md`), not nested one level deeper. Run `/reload-skills` or start a new session. Check parsing with `claude plugin validate ~/.claude/skills`. |
 | "kit not found" message | `demo-setup` is missing or not next to the other folders - copy all seven together. |
 | Plugin and copied skills both installed | Remove one; otherwise you see each skill twice. |
 | Corporate machine blocks new programs | Say so in the brief - the skills then use only programs already installed and ask you for their paths. |

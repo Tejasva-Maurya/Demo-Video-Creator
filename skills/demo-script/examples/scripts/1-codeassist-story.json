@@ -1,0 +1,89 @@
+{
+  "speed": 1.0,
+  "title": "CodeAssist — use-case story",
+  "audience": "Tech leads, architects, BAs and QA inheriting legacy code",
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "id": "pain",
+      "visual": "Whiteboard doodle: tired developer under a tower of code files; a token meter spinning into the red; an AI bot's speech bubble with a made-up fact crossed out.",
+      "onscreen": [
+        "Legacy code. No docs.",
+        "Tokens burning",
+        "Answers… made up?"
+      ],
+      "phrases": [
+        "Inherited a legacy codebase that nobody documented?",
+        "Burning AI tokens just to make the model read it…",
+        "…and still getting answers it made up?"
+      ]
+    },
+    {
+      "id": "meet",
+      "visual": "Sketchy wipe into the CodeAssist title card (hand-drawn underline), then the eShop docs viewer opens.",
+      "onscreen": [
+        "Meet CodeAssist"
+      ],
+      "phrases": [
+        "Meet CodeAssist.",
+        "It indexes your repository once, into a code graph your AI can query."
+      ]
+    },
+    {
+      "id": "ask",
+      "visual": "Animated Claude Code chat: question, CodeAssist tool calls, answer with file and line citations circled in rough marker.",
+      "onscreen": [
+        "Ask anything",
+        "Every claim cited"
+      ],
+      "phrases": [
+        "Ask anything about the code, and every answer comes with citations from the source."
+      ]
+    },
+    {
+      "id": "docs",
+      "visual": "Docs viewer: Architecture doc with a C4 / Mermaid diagram drawing in; quick flips to LLD and API spec.",
+      "onscreen": [
+        "Architecture → LLD → API specs"
+      ],
+      "phrases": [
+        "From high-level architecture… to low-level design and API specs."
+      ]
+    },
+    {
+      "id": "agile",
+      "visual": "Viewer: BRS → Epic → user stories → story points; hand-drawn arrows link them; a 'CSV → Jira' doodle.",
+      "onscreen": [
+        "BRS → Epics → Jira-ready stories",
+        "Story points with evidence"
+      ],
+      "phrases": [
+        "From business requirements… to epics and Jira-ready stories,",
+        "with story points backed by evidence."
+      ]
+    },
+    {
+      "id": "close",
+      "visual": "Three stamped badges drop in: Fewer tokens · Every claim cited · Near-zero hallucination.",
+      "onscreen": [
+        "Fewer tokens",
+        "Every claim cited",
+        "Near-zero hallucination"
+      ],
+      "phrases": [
+        "Fewer tokens. Every claim cited. Near-zero hallucination."
+      ]
+    },
+    {
+      "id": "outro",
+      "visual": "Outro card with LinkedIn / GitHub.",
+      "onscreen": [
+        "{creator}",
+        "I build AI-powered tools — let's talk"
+      ],
+      "phrases": [
+        "Want this for your codebase? Let's talk."
+      ]
+    }
+  ]
+}

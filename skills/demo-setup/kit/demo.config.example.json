@@ -1,0 +1,24 @@
+{
+  "creator": {
+    "name": "",
+    "links": []
+  },
+  "design": "hand-drawn",
+  "voices": {
+    "story": "af_heart",
+    "features": "am_michael",
+    "teaser": "am_michael"
+  },
+  "constraints": {
+    "noNewExecutables": false,
+    "localOnly": false
+  },
+  "paths": {
+    "ffmpeg": "",
+    "ffprobe": "",
+    "chrome": "",
+    "python": "",
+    "ant": ""
+  },
+  "fps": 30
+}

@@ -1,0 +1,14 @@
+{
+  "name": "demo-video-studio",
+  "description": "Demo Video Studio: skills for making product demo videos with Claude Code",
+  "owner": {
+    "name": "demo-video-studio contributors"
+  },
+  "plugins": [
+    {
+      "name": "demo-video-studio",
+      "source": "./",
+      "description": "Make product demo videos: capture, design, voiceover, music, render, thumbnails and LinkedIn captions"
+    }
+  ]
+}

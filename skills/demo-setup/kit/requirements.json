@@ -1,0 +1,109 @@
+{
+  "$comment": "Everything Demo Video Studio uses. preflight.mjs checks each entry and prints the table with links. All items are open source or free to use.",
+  "groups": [
+    {
+      "id": "system",
+      "title": "System tools",
+      "items": [
+        {"id": "node", "name": "Node.js 18+", "kind": "system", "required": true, "check": "node",
+         "why": "Runs Remotion (video), Playwright (capture) and the kit scripts", "link": "https://nodejs.org/", "license": "MIT",
+         "install": {"win": "winget install OpenJS.NodeJS.LTS", "mac": "brew install node", "linux": "Use your package manager or https://nodejs.org/"}},
+        {"id": "python", "name": "Python 3.10+", "kind": "system", "required": true, "check": "python",
+         "why": "Local voiceover (Kokoro) and the optional AI bridges", "link": "https://www.python.org/downloads/", "license": "PSF",
+         "install": {"win": "winget install Python.Python.3.12", "mac": "brew install python", "linux": "sudo apt install python3 python3-venv"}},
+        {"id": "ffmpeg", "name": "ffmpeg + ffprobe", "kind": "system", "required": true, "check": "ffmpeg",
+         "why": "Encodes captured clips, measures and masters audio, builds contact sheets", "link": "https://ffmpeg.org/download.html", "license": "LGPL/GPL",
+         "install": {"win": "winget install Gyan.FFmpeg  (or set paths.ffmpeg to an existing ffmpeg.exe)", "mac": "brew install ffmpeg", "linux": "sudo apt install ffmpeg"}},
+        {"id": "chrome", "name": "Google Chrome or Microsoft Edge", "kind": "system", "required": true, "check": "chrome",
+         "why": "Capture and rendering use the installed browser (no browser download)", "link": "https://www.google.com/chrome/", "license": "Proprietary (free)",
+         "install": {"win": "Install Chrome or use the built-in Edge", "mac": "Install Chrome or Edge", "linux": "Install google-chrome or chromium"}},
+        {"id": "git", "name": "git", "kind": "system", "required": false, "check": "git",
+         "why": "Baseline/after checks that the demoed tools were not modified; cloning reference repos", "link": "https://git-scm.com/", "license": "GPL-2.0",
+         "install": {"win": "winget install Git.Git", "mac": "xcode-select --install", "linux": "sudo apt install git"}}
+      ]
+    },
+    {
+      "id": "npm",
+      "title": "npm packages (installed into <workspace>/studio)",
+      "items": [
+        {"id": "remotion", "name": "Remotion 4.0.548 (+ @remotion/* packages)", "kind": "npm", "required": true, "check": "studio/node_modules/remotion/package.json",
+         "why": "React-based video engine for every scene, caption and render", "link": "https://github.com/remotion-dev/remotion",
+         "license": "Remotion License (free for individuals and companies up to 3 people; companies above need a company license)",
+         "install": {"all": "cd studio && npm install   (PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1)"}},
+        {"id": "playwright", "name": "Playwright", "kind": "npm", "required": true, "check": "studio/node_modules/playwright/package.json",
+         "why": "Scripted, repeatable app capture with the installed browser", "link": "https://github.com/microsoft/playwright", "license": "Apache-2.0",
+         "install": {"all": "included in studio/package.json"}},
+        {"id": "roughjs", "name": "Rough.js", "kind": "npm", "required": true, "check": "studio/node_modules/roughjs/package.json",
+         "why": "Hand-drawn shapes, arrows and the doodle renderer", "link": "https://github.com/rough-stuff/rough", "license": "MIT",
+         "install": {"all": "included in studio/package.json"}},
+        {"id": "perfect-freehand", "name": "perfect-freehand", "kind": "npm", "required": true, "check": "studio/node_modules/perfect-freehand/package.json",
+         "why": "Freehand strokes in Excalidraw doodles", "link": "https://github.com/steveruizok/perfect-freehand", "license": "MIT",
+         "install": {"all": "included in studio/package.json"}},
+        {"id": "rough-notation", "name": "@remotion/rough-notation", "kind": "npm", "required": true, "check": "studio/node_modules/@remotion/rough-notation/package.json",
+         "why": "Frame-driven hand-drawn highlights, underlines and circles (port of Rough Notation)", "link": "https://github.com/rough-stuff/rough-notation", "license": "MIT",
+         "install": {"all": "included in studio/package.json"}}
+      ]
+    },
+    {
+      "id": "voice",
+      "title": "Local voiceover",
+      "items": [
+        {"id": "kokoro-onnx", "name": "kokoro-onnx (pip)", "kind": "pip", "required": true, "check": "pip:kokoro_onnx",
+         "why": "Natural local text-to-speech, no network", "link": "https://github.com/thewh1teagle/kokoro-onnx", "license": "MIT (code) / Apache-2.0 (model)",
+         "install": {"all": "python -m venv .venv-tts && .venv-tts/Scripts/pip (macOS/Linux: .venv-tts/bin/pip) install kokoro-onnx soundfile"}},
+        {"id": "kokoro-models", "name": "Kokoro model files (kokoro-v1.0.onnx + voices-v1.0.bin, ~350 MB)", "kind": "download", "required": true,
+         "check": "assets/kokoro/kokoro-v1.0.onnx|assets/kokoro/voices-v1.0.bin",
+         "why": "The voice model used by kokoro-onnx", "link": "https://github.com/thewh1teagle/kokoro-onnx/releases", "license": "Apache-2.0",
+         "install": {"all": "Download both files from the 'model-files-v1.0' release into <workspace>/assets/kokoro/"}}
+      ]
+    },
+    {
+      "id": "assets",
+      "title": "Design assets (bundled in the kit; repos are optional references)",
+      "items": [
+        {"id": "fonts", "name": "Excalifont, Virgil, Inter, JetBrains Mono (bundled)", "kind": "bundled", "required": true, "check": "studio/public/fonts/Excalifont-Latin.woff2",
+         "why": "Fonts for the three design presets", "link": "https://github.com/excalidraw/excalidraw", "license": "SIL OFL 1.1",
+         "extraLinks": ["https://github.com/rsms/inter", "https://github.com/JetBrains/JetBrainsMono"], "install": {"all": "Bundled - nothing to do"}},
+        {"id": "doodles", "name": "Excalidraw doodle libraries (4 bundled)", "kind": "bundled", "required": true, "check": "studio/public/doodles/simple-characters.excalidrawlib",
+         "why": "Doodle characters for the hand-drawn style", "link": "https://github.com/excalidraw/excalidraw-libraries", "license": "MIT",
+         "install": {"all": "Bundled. Clone the repo only to browse/add more of its 190+ libraries"}},
+        {"id": "remotion-skills", "name": "Remotion agent skills", "kind": "git-repo", "required": false, "check": "skill:remotion-best-practices",
+         "why": "Remotion's official best-practice skills for Claude (helpful when writing new scenes)", "link": "https://github.com/remotion-dev/skills", "license": "MIT",
+         "install": {"all": "git clone https://github.com/remotion-dev/skills and copy its skills/* into your Claude skills folder"}}
+      ]
+    },
+    {
+      "id": "music",
+      "title": "Music (you choose)",
+      "items": [
+        {"id": "music", "name": "1-4 royalty-free instrumental tracks", "kind": "user-supplied", "required": false, "check": "dir:studio/public/music",
+         "why": "Background bed that ducks under the voice", "link": "https://pixabay.com/music/search/background%20music%20for%20voiceovers/",
+         "license": "Pixabay Content License (free, no attribution)",
+         "extraLinks": ["https://pixabay.com/music/search/lofi%20tech/", "https://pixabay.com/music/search/corporate%20lofi/"],
+         "install": {"all": "Download MP3s into <workspace>/studio/public/music/"}}
+      ]
+    },
+    {
+      "id": "ai",
+      "title": "Only for demoing apps with AI features",
+      "items": [
+        {"id": "anthropic-sdk", "name": "anthropic + httpx (pip)", "kind": "pip", "required": false, "check": "pip:anthropic",
+         "why": "Ollama-to-Claude bridge and Console-login adapter", "link": "https://github.com/anthropics/anthropic-sdk-python", "license": "MIT",
+         "install": {"all": "pip install anthropic httpx (in the app's or a separate venv)"}},
+        {"id": "ant", "name": "Anthropic CLI (ant)", "kind": "download", "required": false, "check": "ant",
+         "why": "Console login (`ant auth login`) instead of an API key", "link": "https://github.com/anthropics/anthropic-cli", "license": "MIT",
+         "install": {"all": "Download the release for your OS, verify it against checksums.txt, then run `ant auth login`"}}
+      ]
+    },
+    {
+      "id": "not-needed",
+      "title": "Not needed (replaced by the kit)",
+      "items": [
+        {"id": "obs", "name": "OBS Studio", "kind": "not-needed", "required": false, "check": "none", "why": "Replaced by the Chrome screencast recorder",
+         "link": "https://github.com/obsproject/obs-studio", "license": "GPL-2.0", "install": {"all": "-"}},
+        {"id": "whisper", "name": "whisper.cpp", "kind": "not-needed", "required": false, "check": "none", "why": "Caption timing comes from phrase-by-phrase voiceover",
+         "link": "https://github.com/ggml-org/whisper.cpp", "license": "MIT", "install": {"all": "-"}}
+      ]
+    }
+  ]
+}

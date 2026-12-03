@@ -1,0 +1,96 @@
+---
+name: demo-setup
+description: Checks a machine and folder for everything Demo Video Studio needs (Node, Python, ffmpeg, Chrome/Edge, Remotion, Playwright, Kokoro voice models, fonts, doodle libraries, music), prints a requirements table with GitHub/download links, offers to fetch missing items or lets the user fetch them, writes demo.config.json and scaffolds the demo workspace. Use before making demo videos, when the user asks what is needed, or when a demo-video command fails because a tool is missing.
+license: MIT
+allowed-tools: Bash Read Write Edit Glob AskUserQuestion
+metadata:
+  suite: demo-video-studio
+  version: 1.0.0
+---
+
+# Demo setup: requirements check, fetch, config, scaffold
+
+**KIT = `${CLAUDE_SKILL_DIR}/kit`** - templates, scripts, fonts and doodles shared by all Demo Video Studio skills.
+If `${CLAUDE_SKILL_DIR}/kit/requirements.json` is missing, the install is incomplete: tell the user to copy all seven
+`skills/*` folders from the repo together, and stop.
+
+Works on Windows, macOS and Linux. All kit scripts are plain Node (no shell scripts); use `node`, not `sh`.
+
+## 1. Pick the workspace
+Ask where the demo workspace should live (default `./demo-studio` in the current project). It holds scripts,
+footage, renders and the Remotion project. It must **not** be inside a tool repo that will be demoed.
+
+## 2. Run the preflight and show the table
+```
+node "${CLAUDE_SKILL_DIR}/kit/scripts/preflight.mjs" <workspace>
+```
+It prints a Markdown table grouped as System tools / npm packages / Local voiceover / Design assets / Music /
+AI-feature extras / Not needed, with ✅ present, ❌ missing (required), ➖ optional, ⏳ installed at setup.
+**Every row has its GitHub or download link** - show the table to the user as-is (do not drop the links column).
+Use `--json` if you need to reason over the results. It always exits 0.
+
+Then summarise in two lines: what is missing and required, and what is optional.
+
+## 3. Ask how to fetch what is missing
+For each group with missing items, ask with AskUserQuestion (one question per group, max 4 per round):
+- **"I'll fetch it"** - you do it (rules below)
+- **"I'll fetch it myself"** - give the exact link(s) and the target folder, then wait and re-run the preflight
+- **"Skip"** - only for optional items (music can also be added later)
+
+Rules when you fetch:
+- **Repos**: clone into a new empty folder `<workspace>/vendor/<name>` (never into the skills folder or a tool repo).
+  Repos are references only; nothing in them is executed.
+- **Kokoro model files** (data, not programs), from the kokoro-onnx `model-files-v1.0` release:
+  `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/kokoro-v1.0.onnx` and
+  `.../voices-v1.0.bin` into `<workspace>/assets/kokoro/` (~350 MB total; tell the user the size first).
+- **Python packages**: create `<workspace>/.venv-tts` and install `kokoro-onnx soundfile` there
+  (`python -m venv .venv-tts`, then `.venv-tts/Scripts/pip` on Windows or `.venv-tts/bin/pip` on macOS/Linux).
+- **npm packages**: `cd <workspace>/studio && npm install` with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`
+  (the kit uses the installed Chrome/Edge; no browser download).
+- **Programs** (ffmpeg, Node, Python, the optional `ant` CLI): prefer the OS package manager command from the
+  table. **If the brief says "no new executables", do not download or install any program** - ask the user for
+  the path of an existing one and put it in `demo.config.json` `paths`. For a downloaded program, verify its
+  checksum against the publisher's checksum file before running it.
+- Never run scripts that came inside a downloaded archive or cloned repo.
+
+## 4. Write the config
+Ask (if not already known from the brief):
+- creator **name** and **links** for outros/thumbnails (optional; blank hides the "Built by" line - there is no default name)
+- **design** (default `hand-drawn`; the `demo-design` skill shows previews)
+- machine rules: `noNewExecutables`, `localOnly`
+
+Paths left empty are auto-detected each run (PATH, common install folders, `.venv-tts`). Fill `paths.*` only for
+tools that are not detected (e.g. an ffmpeg folder that is not on PATH).
+
+## 5. Scaffold the workspace
+```
+node "${CLAUDE_SKILL_DIR}/kit/scripts/scaffold.mjs" <workspace> --design=hand-drawn --name="<name or empty>" --links="<a,b>"
+```
+- Creates `studio/` (Remotion project), `capture/`, `tools/`, `scripts/`, `sandbox/`, `assets/kokoro/`,
+  `studio/public/{music,footage,vo}`, `out/{final,thumbnails/upload,_plan}`, `linkedin/`, `demo.config.json`, `.gitignore`.
+- Never overwrites the user's scripts, video specs, footage or config. `--update` refreshes kit-owned files only
+  (components, engine, tools) - use it after updating the skills.
+- Then run the installs from step 3 (npm, venv) and re-run the preflight: everything required should be ✅.
+
+## 6. Self-test (recommended on a new machine)
+```
+node tools/lib/config.mjs                 # resolved ffmpeg / ffprobe / browser / python
+node capture/sample.mjs                   # records the fictional TaskPilot sample app
+node tools/clip_durations.mjs
+node tools/render.mjs SampleStory-16x9    # -> out/draft-sample-story-16x9.mp4 (silent)
+```
+Optional voice test: `<python> -I tools/tts.py scripts/0-sample-story.json` then render again.
+If a step fails, see [reference.md](reference.md).
+
+## Config reference (`<workspace>/demo.config.json`)
+```json
+{
+  "creator": {"name": "", "links": []},
+  "design": "hand-drawn",
+  "voices": {"story": "af_heart", "features": "am_michael", "teaser": "am_michael"},
+  "constraints": {"noNewExecutables": false, "localOnly": false},
+  "paths": {"ffmpeg": "", "ffprobe": "", "chrome": "", "python": "", "ant": ""},
+  "fps": 30
+}
+```
+`DEMO_WORKSPACE` env var overrides the workspace location for the tools.

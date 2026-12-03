@@ -1,0 +1,7 @@
+{
+  "name": "demo-video-studio",
+  "version": "1.0.0",
+  "description": "Make polished product demo videos of your own tools: safe app capture, hand-drawn (or minimal / dark) visuals, local voiceover, music, 16:9 + 1:1 renders, thumbnails and LinkedIn captions. Optional wrapper - the skills also work by copying skills/* into a Claude skills folder.",
+  "license": "MIT",
+  "keywords": ["video", "demo", "remotion", "playwright", "linkedin", "voiceover"]
+}

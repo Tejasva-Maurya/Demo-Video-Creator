@@ -1,0 +1,119 @@
+{
+  "speed": 1.0,
+  "title": "CodeAssist — feature demo",
+  "audience": "Engineers and clients evaluating AI-assisted reverse engineering",
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "id": "hook",
+      "visual": "Kinetic headline over a blurred, huge code tree.",
+      "onscreen": [
+        "Understand any codebase — without reading all of it"
+      ],
+      "phrases": [
+        "What if your AI could understand a huge codebase, without reading every file?"
+      ]
+    },
+    {
+      "id": "title",
+      "visual": "Title card: CodeAssist · An MCP server for Claude.",
+      "onscreen": [
+        "CodeAssist",
+        "An MCP server for Claude"
+      ],
+      "phrases": [
+        "This is CodeAssist, an MCP server that plugs straight into Claude."
+      ]
+    },
+    {
+      "id": "index",
+      "visual": "Animated terminal: indexer run → doodle diagram: files → code graph + vector store.",
+      "onscreen": [
+        "1 · Index once",
+        "C#, Java, TypeScript, SQL, JSON, XML…"
+      ],
+      "phrases": [
+        "Step one: index the repository once.",
+        "It parses the code into a graph of classes, methods and dependencies, plus a searchable store of comments and docs."
+      ]
+    },
+    {
+      "id": "tokens",
+      "visual": "Split doodle: left 'read every file' (token meter maxed); right 'targeted graph queries' (meter low).",
+      "onscreen": [
+        "Targeted queries, not whole files",
+        "= fewer tokens"
+      ],
+      "phrases": [
+        "Instead of pasting whole files into the chat, Claude asks the graph exactly what it needs.",
+        "That saves tokens on every question."
+      ]
+    },
+    {
+      "id": "blast",
+      "visual": "Animated chat: 'What breaks if I change the basket service?' → find_affected_nodes → impacted list, citations circled.",
+      "onscreen": [
+        "Blast-radius analysis",
+        "Cited from source"
+      ],
+      "phrases": [
+        "Ask what breaks if you change a service, and get the full blast radius,",
+        "with every result traced back to the code."
+      ]
+    },
+    {
+      "id": "docs",
+      "visual": "Docs viewer: Architecture with a C4 diagram drawing in → LLD → API spec.",
+      "onscreen": [
+        "Architecture · LLD · API specs"
+      ],
+      "phrases": [
+        "Generate architecture documents with diagrams, low-level designs and API specs, using standard templates."
+      ]
+    },
+    {
+      "id": "agile",
+      "visual": "Viewer: BRS → Epic → user stories → functional story → story points (55 points stat).",
+      "onscreen": [
+        "BRS → Epics → Stories → Story points",
+        "Jira / Azure DevOps CSV"
+      ],
+      "phrases": [
+        "Turn it into a business requirements spec, epics, user stories and story points,",
+        "ready to import into Jira or Azure DevOps."
+      ]
+    },
+    {
+      "id": "trust",
+      "visual": "Rough-marker callout on a citation; stamp 'Near-zero hallucination'.",
+      "onscreen": [
+        "No citation, no claim"
+      ],
+      "phrases": [
+        "Every conclusion must cite the graph or the source, so hallucinations drop to near zero."
+      ]
+    },
+    {
+      "id": "built",
+      "visual": "Montage: skills folder, numbered plans, test files; words pop in: planned · built · tested.",
+      "onscreen": [
+        "Built with Claude",
+        "planned · built · tested"
+      ],
+      "phrases": [
+        "And yes, I built it with Claude, plan by plan, test by test."
+      ]
+    },
+    {
+      "id": "outro",
+      "visual": "Outro card.",
+      "onscreen": [
+        "{creator}",
+        "I build AI-powered tools — let's talk"
+      ],
+      "phrases": [
+        "Have a legacy system to untangle? Let's talk."
+      ]
+    }
+  ]
+}

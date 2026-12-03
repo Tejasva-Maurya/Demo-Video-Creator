@@ -1,0 +1,93 @@
+{
+  "speed": 1.0,
+  "title": "Hirestead — use-case story",
+  "audience": "Job seekers juggling many applications",
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "id": "pain",
+      "visual": "Whiteboard doodle: job seeker drowning in a giant messy spreadsheet; sticky notes flying; a missed date circled.",
+      "onscreen": [
+        "Applications in Excel?",
+        "Missed follow-ups?"
+      ],
+      "phrases": [
+        "Still tracking job applications in a messy Excel sheet?",
+        "Forgot which company you applied to… or when to follow up?"
+      ]
+    },
+    {
+      "id": "meet",
+      "visual": "The spreadsheet crumples into a ball → Hirestead dashboard.",
+      "onscreen": [
+        "Meet Hirestead"
+      ],
+      "phrases": [
+        "Meet Hirestead, built to fix exactly that."
+      ]
+    },
+    {
+      "id": "track",
+      "visual": "Companies watchlist + 'Due to check' → Jobs list with statuses; doodle arrows.",
+      "onscreen": [
+        "Target companies → every application tracked"
+      ],
+      "phrases": [
+        "From your list of target companies and roles… to every application, status and interview, in one place."
+      ]
+    },
+    {
+      "id": "profile",
+      "visual": "Career profile → master CV; then a job's skill match '7 of 9 · missing Kafka, Terraform' circled.",
+      "onscreen": [
+        "One profile → a tailored CV for every role"
+      ],
+      "phrases": [
+        "Keep one career profile, and get a tailored CV for every role, with a skill match on each job."
+      ]
+    },
+    {
+      "id": "ai",
+      "visual": "Write with AI: cover letter appears; the fact-check flag is highlighted in rough marker.",
+      "onscreen": [
+        "Cover letters & LinkedIn notes",
+        "Invented facts get flagged"
+      ],
+      "phrases": [
+        "Write cover letters and LinkedIn notes from your real experience.",
+        "Anything invented gets flagged."
+      ]
+    },
+    {
+      "id": "never-miss",
+      "visual": "Dashboard: follow-ups due, upcoming interviews, 'Add to calendar' click.",
+      "onscreen": [
+        "Never miss a follow-up"
+      ],
+      "phrases": [
+        "And never miss a follow-up or an interview again."
+      ]
+    },
+    {
+      "id": "close",
+      "visual": "Badges: Private · Local · Open source.",
+      "onscreen": [
+        "Private · Local · Open source"
+      ],
+      "phrases": [
+        "Private. Local. Open source."
+      ]
+    },
+    {
+      "id": "outro",
+      "visual": "Outro card.",
+      "onscreen": [
+        "{creator}",
+        "I build AI-powered tools — let's talk"
+      ],
+      "phrases": [
+        "Built with AI, for your job hunt."
+      ]
+    }
+  ]
+}

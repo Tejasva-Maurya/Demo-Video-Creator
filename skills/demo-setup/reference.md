@@ -1,0 +1,53 @@
+# demo-setup reference: troubleshooting and the hard-won fixes
+
+## Tool detection
+`tools/lib/config.mjs` resolves each tool in this order: `demo.config.json` `paths.*` -> PATH -> common install
+folders (WinGet links, Scoop, Chocolatey, `C:\ffmpeg\bin`; Homebrew; `/usr/bin`, `/snap/bin`). A configured
+`paths.ffmpeg` also locates `ffprobe` in the same folder. The `ant` CLI: `ANT` env var -> `paths.ant` -> PATH.
+- **Windows:** Chrome in `Program Files`/`LocalAppData`, then Edge (`msedge.exe`, always present on Windows 10/11).
+  The `WindowsApps\python.exe` Store stub is skipped (it opens the Store instead of running Python).
+- **macOS:** `/Applications/Google Chrome.app`, `/Applications/Microsoft Edge.app`, Homebrew ffmpeg in
+  `/opt/homebrew/bin` or `/usr/local/bin`.
+- **Linux:** `google-chrome`, `chromium`, `chromium-browser`, `microsoft-edge` on PATH.
+- Python: `<workspace>/.venv-tts` first (it has kokoro-onnx), then `python3`/`python`.
+
+Print what was found: `node tools/lib/config.mjs`.
+
+## Rendering (Remotion)
+- `remotion.config.ts` points Remotion at the installed browser (`Config.setBrowserExecutable` +
+  `setChromeMode('chrome-for-testing')`), so no headless-shell download happens. If no browser is found, Remotion
+  would download one - on locked-down machines set `paths.chrome` instead.
+- Chrome occasionally times out at startup (~25 s) under load. `tools/render.mjs` retries 3 times; if it keeps
+  failing, close other Chrome-heavy apps and lower `--concurrency`.
+- `EPERM` on render/master: the output file is open in a video player. Close it and re-run.
+- The esbuild warning `"import.meta" is not available with the "cjs" output format` when rendering is expected:
+  `remotion.config.ts` imports the shared config helper, which falls back to the studio folder's parent.
+- Remotion's license: free for individuals and companies of up to 3 people; larger companies need a company
+  license (https://www.remotion.dev/license). Mention this when the user is at a larger company.
+
+## Capture (Playwright)
+- Playwright's `recordVideo` needs a downloaded ffmpeg build. The kit records with the Chrome DevTools screencast
+  (`Page.startScreencast`) and encodes with **your** ffmpeg instead.
+- A still page sends no screencast frames. The recorder holds the last frame until stop, so clips keep real time.
+- `npm install` with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` avoids downloading browsers.
+- npm may warn about `allow-scripts` for esbuild's postinstall. The kit works without approving it; approve only
+  if the user is comfortable (`npm approve-scripts esbuild`).
+
+## Voiceover (Kokoro)
+- kokoro-onnx 0.4.x sends `speed` as int32 to models that expect float; `tools/tts.py` casts it (`_match_input_types`).
+- Python started with `-I` ignores `PYTHONIOENCODING`; `tts.py` sets UTF-8 output itself (Windows consoles).
+- If `import kokoro_onnx` fails, the venv was created with a different Python than the one detected; set
+  `paths.python` to `<workspace>/.venv-tts/Scripts/python.exe` (Windows) or `.venv-tts/bin/python`.
+
+## Shell gotchas (Git Bash on Windows)
+- Backslashes get mangled in heredocs and quoted Windows paths; write Python/Node helper files instead of inline
+  scripts, and build backslashes with `chr(92)` when needed.
+- Guard destructive clean-ups: `rm -rf "${dir:?}"/...`.
+- Windows `npx` is `npx.cmd`; the kit scripts handle that.
+
+## Credentials (only for apps with AI features)
+- Claude **subscription** OAuth tokens are refused by the API (HTTP 429/401). Use a Console API key or the
+  `ant auth login` Console session.
+- A workspace spend limit shows up as HTTP 400 ("usage limits"); raise it in the Console or use another workspace.
+- Never write a key or token to disk for the user. Ask them to store it themselves, e.g.
+  PowerShell: `Read-Host -AsSecureString` piped into a user-only file, or set `ANTHROPIC_API_KEY` in their shell.

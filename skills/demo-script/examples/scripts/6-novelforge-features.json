@@ -1,0 +1,120 @@
+{
+  "speed": 1.0,
+  "title": "NovelForge AI — feature demo",
+  "audience": "Writers, AI enthusiasts, potential clients",
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "id": "hook",
+      "visual": "Kinetic headline over a purple glow.",
+      "onscreen": [
+        "From a one-line plot to a full chapter"
+      ],
+      "phrases": [
+        "From a one-line plot, to a full light-novel chapter."
+      ]
+    },
+    {
+      "id": "title",
+      "visual": "Title card: NovelForge AI.",
+      "onscreen": [
+        "NovelForge AI"
+      ],
+      "phrases": [
+        "This is NovelForge AI."
+      ]
+    },
+    {
+      "id": "plot",
+      "visual": "Plot Writing tab: type a plot; the @ mention picker inserts a character.",
+      "onscreen": [
+        "@ mentions keep names exact"
+      ],
+      "phrases": [
+        "Describe the chapter, and use at-mentions so the AI uses your characters exactly."
+      ]
+    },
+    {
+      "id": "pipeline",
+      "visual": "Generate → doodle overlay numbers the 7 pipeline steps as they happen.",
+      "onscreen": [
+        "7-step AI pipeline"
+      ],
+      "phrases": [
+        "A seven-step pipeline analyses the plot, finds characters and places, builds their profiles, and prepares the context."
+      ]
+    },
+    {
+      "id": "stream",
+      "visual": "Chapter streams in live, word by word.",
+      "onscreen": [
+        "Live streaming"
+      ],
+      "phrases": [
+        "Then you watch the chapter write itself, word by word."
+      ]
+    },
+    {
+      "id": "profiles",
+      "visual": "Character and location side panels fill; open a character card.",
+      "onscreen": [
+        "Auto-built character & location profiles"
+      ],
+      "phrases": [
+        "New characters and locations get their own profiles automatically, with backstory and relationships."
+      ]
+    },
+    {
+      "id": "review",
+      "visual": "Draft review: select a passage → 'make it more tense' → replaced; approve.",
+      "onscreen": [
+        "Draft review + AI rewrite"
+      ],
+      "phrases": [
+        "Review the draft, select any passage, and let the AI rewrite it the way you want."
+      ]
+    },
+    {
+      "id": "history",
+      "visual": "History: chapter list, the prompt used, regenerate, versions; Export menu.",
+      "onscreen": [
+        "History · Versions · Export"
+      ],
+      "phrases": [
+        "Every chapter keeps its prompt and older versions, and the whole novel exports in one click."
+      ]
+    },
+    {
+      "id": "models",
+      "visual": "Settings: model list showing claude-opus-5-5; note 'Recorded with Claude · also runs fully offline with Ollama'.",
+      "onscreen": [
+        "Runs on local or cloud models"
+      ],
+      "phrases": [
+        "This demo runs on Claude, and the same app runs fully offline with local models."
+      ]
+    },
+    {
+      "id": "built",
+      "visual": "Montage: CLAUDE.md, hooks, numbered plans, CI; words pop in: planned · written · tested.",
+      "onscreen": [
+        "Built with Claude",
+        "planned · written · tested"
+      ],
+      "phrases": [
+        "Built with Claude, iteration by iteration."
+      ]
+    },
+    {
+      "id": "outro",
+      "visual": "Outro card.",
+      "onscreen": [
+        "{creator}",
+        "I build AI-powered tools — let's talk"
+      ],
+      "phrases": [
+        "Have an idea for an AI tool? Let's build it."
+      ]
+    }
+  ]
+}

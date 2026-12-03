@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>TaskPilot (fictional sample app)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Segoe UI', system-ui, sans-serif; background: #f5f6fa; color: #1f2937; }
+  header { height: 56px; background: #4338ca; color: #fff; display: flex; align-items: center; padding: 0 24px; gap: 12px; font-weight: 600; }
+  header .logo { width: 28px; height: 28px; border-radius: 8px; background: #a5b4fc; }
+  header .spacer { flex: 1; }
+  header button { background: #6366f1; border: 0; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+  main { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 56px); }
+  nav { background: #fff; border-right: 1px solid #e5e7eb; padding: 16px; }
+  nav a { display: block; padding: 10px 12px; border-radius: 8px; color: #374151; text-decoration: none; margin-bottom: 4px; }
+  nav a.active { background: #eef2ff; color: #4338ca; font-weight: 600; }
+  section { padding: 24px; }
+  h1 { margin: 0 0 16px; font-size: 26px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 18px; }
+  .card { background: #fff; border-radius: 12px; padding: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .stat b { font-size: 30px; display: block; }
+  .stat span { color: #6b7280; font-size: 14px; }
+  .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+  .task { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f1f2f6; }
+  .task:last-child { border-bottom: 0; }
+  .pill { font-size: 12px; padding: 3px 8px; border-radius: 99px; background: #eef2ff; color: #4338ca; margin-left: auto; }
+  .pill.late { background: #fee2e2; color: #b91c1c; }
+  .pill.done { background: #dcfce7; color: #15803d; }
+  .bar { height: 10px; border-radius: 99px; background: #e5e7eb; overflow: hidden; margin: 8px 0 14px; }
+  .bar i { display: block; height: 100%; background: #6366f1; }
+  .ai { margin-top: 14px; border: 1px dashed #a5b4fc; background: #f8f8ff; }
+  .ai p { margin: 6px 0 0; color: #4b5563; line-height: 1.45; }
+</style>
+</head>
+<body>
+<header><div class="logo"></div>TaskPilot<div class="spacer"></div><button id="btn-plan">✨ Plan my week</button></header>
+<main>
+  <nav>
+    <a class="active" href="#">Dashboard</a><a href="#">Tasks</a><a href="#">Projects</a><a href="#">Calendar</a><a href="#">Settings</a>
+  </nav>
+  <section>
+    <h1>Good morning 👋</h1>
+    <div class="stats">
+      <div class="card stat"><b>12</b><span>Open tasks</span></div>
+      <div class="card stat"><b>3</b><span>Due today</span></div>
+      <div class="card stat" id="stat-late"><b>1</b><span>Overdue</span></div>
+      <div class="card stat"><b>86%</b><span>Weekly goal</span></div>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <b>Today</b>
+        <div class="task">☐ Draft launch post <span class="pill">10:00</span></div>
+        <div class="task">☐ Review pull request #42 <span class="pill">12:30</span></div>
+        <div class="task" id="task-late">☐ Send invoice to client <span class="pill late">overdue</span></div>
+        <div class="task">☑ Morning stand-up <span class="pill done">done</span></div>
+        <div class="task">☐ Plan next sprint <span class="pill">16:00</span></div>
+      </div>
+      <div class="card">
+        <b>Projects</b>
+        <div style="margin-top:10px">Website refresh</div><div class="bar"><i style="width:72%"></i></div>
+        <div>Mobile app</div><div class="bar"><i style="width:45%"></i></div>
+        <div>Docs</div><div class="bar"><i style="width:90%"></i></div>
+      </div>
+    </div>
+    <div class="card ai" id="ai-card" hidden>
+      <b>✨ Your plan for the week</b>
+      <p id="ai-text"></p>
+    </div>
+  </section>
+</main>
+<script>
+  // Fictional "AI" feature for the sample clip: types a canned plan (no network, no real AI).
+  const plan = 'Mon: clear the overdue invoice first, then draft the launch post. Tue–Wed: review PR #42 and finish the docs (90% done). Thu: mobile app milestone. Fri: plan the next sprint.';
+  document.getElementById('btn-plan').addEventListener('click', () => {
+    const card = document.getElementById('ai-card'); const out = document.getElementById('ai-text');
+    card.hidden = false; out.textContent = ''; let i = 0;
+    const t = setInterval(() => { out.textContent = plan.slice(0, ++i); if (i >= plan.length) clearInterval(t); }, 18);
+  });
+</script>
+</body>
+</html>

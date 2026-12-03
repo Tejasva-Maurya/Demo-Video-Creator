@@ -1,0 +1,93 @@
+{
+  "speed": 1.0,
+  "title": "NovelForge AI — use-case story",
+  "audience": "Light-novel readers and aspiring writers",
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "id": "pain",
+      "visual": "Whiteboard doodle: reader surrounded by stacks of light novels; thought bubble with their own story; a blank page with a blinking cursor.",
+      "onscreen": [
+        "Read every light novel?",
+        "Your own story… blank page?"
+      ],
+      "phrases": [
+        "Read so many light novels you want to write your own?",
+        "But you don't know where to start?"
+      ]
+    },
+    {
+      "id": "meet",
+      "visual": "The blank page morphs into NovelForge AI (purple/gold).",
+      "onscreen": [
+        "Meet NovelForge AI"
+      ],
+      "phrases": [
+        "Meet NovelForge AI."
+      ]
+    },
+    {
+      "id": "plot",
+      "visual": "Typing a rough one-line plot with an @mention.",
+      "onscreen": [
+        "Give it a rough plot…"
+      ],
+      "phrases": [
+        "Give it a rough idea for the chapter…"
+      ]
+    },
+    {
+      "id": "write",
+      "visual": "Generate → pipeline steps light up → chapter streams in word by word.",
+      "onscreen": [
+        "…it writes the chapter"
+      ],
+      "phrases": [
+        "…and it writes the whole chapter for you: scenes, dialogue, emotion, and a hook at the end."
+      ]
+    },
+    {
+      "id": "world",
+      "visual": "Character and location cards appear in the side panels; world settings panel.",
+      "onscreen": [
+        "Characters · Locations · World",
+        "Created & kept consistent"
+      ],
+      "phrases": [
+        "New characters, locations and world rules are created for you, and kept consistent from chapter to chapter."
+      ]
+    },
+    {
+      "id": "polish",
+      "visual": "Select a passage → AI rewrite; history list; export.",
+      "onscreen": [
+        "Rewrite any passage",
+        "Every version saved · Export"
+      ],
+      "phrases": [
+        "Rewrite any passage, keep every version, and export your novel."
+      ]
+    },
+    {
+      "id": "close",
+      "visual": "Open-book doodle with sparkles; small honest note: 'Recorded with Claude · also runs offline with Ollama'.",
+      "onscreen": [
+        "Your story, written with you."
+      ],
+      "phrases": [
+        "Your story, written with you."
+      ]
+    },
+    {
+      "id": "outro",
+      "visual": "Outro card.",
+      "onscreen": [
+        "{creator}",
+        "I build AI-powered tools — let's talk"
+      ],
+      "phrases": [
+        "Built with AI, for storytellers."
+      ]
+    }
+  ]
+}

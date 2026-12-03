@@ -1,0 +1,125 @@
+{
+  "speed": 1.0,
+  "title": "Hirestead — feature demo",
+  "audience": "Job seekers, recruiters, potential clients",
+  "voice": "af_heart",
+  "scenes": [
+    {
+      "id": "hook",
+      "visual": "Kinetic headline.",
+      "onscreen": [
+        "Your whole job search. One private app."
+      ],
+      "phrases": [
+        "Your whole job search, in one private app."
+      ]
+    },
+    {
+      "id": "title",
+      "visual": "Title card: Hirestead · local job-search tracker.",
+      "onscreen": [
+        "Hirestead"
+      ],
+      "phrases": [
+        "This is Hirestead."
+      ]
+    },
+    {
+      "id": "dashboard",
+      "visual": "Dashboard tour: pipeline counts, due to check, follow-ups, upcoming interviews.",
+      "onscreen": [
+        "Today at a glance"
+      ],
+      "phrases": [
+        "The dashboard shows today at a glance: your pipeline, follow-ups due, and upcoming interviews."
+      ]
+    },
+    {
+      "id": "jobs",
+      "visual": "Jobs table → open Senior Python Engineer; skill match 7 of 9, missing Kafka & Terraform circled.",
+      "onscreen": [
+        "Skill match on every job",
+        "7 of 9 · missing: Kafka, Terraform"
+      ],
+      "phrases": [
+        "Every job gets a skill match against your profile:",
+        "seven of nine skills, missing Kafka and Terraform."
+      ]
+    },
+    {
+      "id": "timeline",
+      "visual": "Job timeline: status history, interview, 'Add to calendar' (.ics).",
+      "onscreen": [
+        "Timeline + calendar invites"
+      ],
+      "phrases": [
+        "Status changes are logged automatically, and interviews go straight to your calendar."
+      ]
+    },
+    {
+      "id": "ai",
+      "visual": "Write with AI → cover letter generated with Claude; fact-check flag; 'Show prompt'.",
+      "onscreen": [
+        "Write with AI",
+        "Written only from your profile"
+      ],
+      "phrases": [
+        "Write with AI drafts a tailored CV, cover letter or LinkedIn note, using only facts from your profile.",
+        "If a number is invented, it's flagged."
+      ]
+    },
+    {
+      "id": "profile",
+      "visual": "Career profile: experience, years used per skill; LinkedIn import; master CV preview.",
+      "onscreen": [
+        "Career profile",
+        "Import from LinkedIn → master CV"
+      ],
+      "phrases": [
+        "Import your LinkedIn data to fill your career profile in seconds, and print a polished master CV."
+      ]
+    },
+    {
+      "id": "watch",
+      "visual": "Companies watchlist with check-every-N-days; contacts with one-click LinkedIn search; Excel export.",
+      "onscreen": [
+        "Watchlist · Contacts · Excel export"
+      ],
+      "phrases": [
+        "Watch careers pages, keep recruiter contacts, and export everything to Excel."
+      ]
+    },
+    {
+      "id": "private",
+      "visual": "Doodle lock around a laptop: 'One SQLite file on your PC'.",
+      "onscreen": [
+        "Your data stays on your PC"
+      ],
+      "phrases": [
+        "Your data stays on your PC. AI is off until you turn it on."
+      ]
+    },
+    {
+      "id": "built",
+      "visual": "Montage: CLAUDE.md, decision records, plans, tests; words pop in: designed · built · tested.",
+      "onscreen": [
+        "Built with Claude",
+        "designed · built · tested"
+      ],
+      "phrases": [
+        "Designed and built with Claude, from architecture decisions to tests."
+      ]
+    },
+    {
+      "id": "outro",
+      "visual": "Outro card.",
+      "onscreen": [
+        "{creator}",
+        "I build AI-powered tools — let's talk"
+      ],
+      "phrases": [
+        "Need a tool like this? Let's talk."
+      ]
+    }
+  ]
+}

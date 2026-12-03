@@ -1,0 +1,59 @@
+{
+  "speed": 1.0,
+  "title": "Series teaser — 3 tools I built with AI",
+  "audience": "LinkedIn network; portfolio opener",
+  "voice": "am_michael",
+  "scenes": [
+    {
+      "id": "hook",
+      "visual": "A hand-drawn '3' scribbles in.",
+      "onscreen": [
+        "3 tools. Built with AI."
+      ],
+      "phrases": [
+        "Three tools. All built with AI."
+      ]
+    },
+    {
+      "id": "codeassist",
+      "visual": "Quick flash: CodeAssist diagram + citation callout.",
+      "onscreen": [
+        "CodeAssist — understand any codebase"
+      ],
+      "phrases": [
+        "CodeAssist, to understand any codebase."
+      ]
+    },
+    {
+      "id": "hirestead",
+      "visual": "Quick flash: Hirestead dashboard + skill match.",
+      "onscreen": [
+        "Hirestead — run your job search"
+      ],
+      "phrases": [
+        "Hirestead, to run your job search."
+      ]
+    },
+    {
+      "id": "novelforge",
+      "visual": "Quick flash: NovelForge streaming chapter.",
+      "onscreen": [
+        "NovelForge AI — write your own novel"
+      ],
+      "phrases": [
+        "NovelForge, to write your own novel."
+      ]
+    },
+    {
+      "id": "outro",
+      "visual": "Outro card.",
+      "onscreen": [
+        "{creator}",
+        "I build AI-powered tools — let's talk"
+      ],
+      "phrases": [
+        "Let's build something together."
+      ]
+    }
+  ]
+}

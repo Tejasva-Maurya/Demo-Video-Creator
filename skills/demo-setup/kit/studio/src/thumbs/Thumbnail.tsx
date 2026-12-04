@@ -3,6 +3,7 @@ import {Highlight, Underline} from '../components/Marks';
 import {AbsoluteFill} from 'remotion';
 import {Paper, StickyNote, useLayout} from '../components/Basics';
 import {ChatPanel, type ChatTurn} from '../components/ChatPanel';
+import {TerminalPanel, type TerminalRun} from '../components/TerminalPanel';
 import {Footage, type Annotation} from '../components/Footage';
 import {ExcalidrawDrawing} from '../doodle/Excalidraw';
 import {RoughArrow, RoughLayer} from '../doodle/Rough';
@@ -21,10 +22,11 @@ export type ThumbSpec = {
   headline: string[]; // 1-2 short lines
   highlight?: string; // a word in the headline to marker-highlight
   sub: string;
-  media: {kind: 'footage'; footage: ThumbFootage} | {kind: 'chat'; turn: ChatTurn} | {kind: 'trio'; clips: ThumbFootage[]};
+  media: {kind: 'footage'; footage: ThumbFootage} | {kind: 'chat'; turn: ChatTurn} | {kind: 'terminal'; run: TerminalRun}
+    | {kind: 'trio'; clips: ThumbFootage[]};
   character: {lib: string; item: string};
   dark?: boolean;
-  badge?: string; // sticky-note text; default 'built with Claude ✦' ('' hides it)
+  badge?: string; // sticky-note text, e.g. 'built with Claude ✦' - ONLY if the tool really was; omitted = no note
 };
 
 const DONE_CHAT = {question: -10, tool: -9, toolDone: -8.5, answer: -8, perLine: 0.01, circleCite: -2};
@@ -45,7 +47,7 @@ const Headline: React.FC<{lines: string[]; highlight?: string; size: number; col
   </div>
 );
 
-export const Thumbnail: React.FC<ThumbSpec> = ({theme, tool, headline, highlight, sub, media, character, dark, badge = 'built with Claude ✦'}) => {
+export const Thumbnail: React.FC<ThumbSpec> = ({theme, tool, headline, highlight, sub, media, character, dark, badge}) => {
   const {square, u, width, height} = useLayout();
   const ink = dark ? '#fff' : INK;
 
@@ -60,6 +62,8 @@ export const Thumbnail: React.FC<ThumbSpec> = ({theme, tool, headline, highlight
   const mediaEl =
     media.kind === 'chat' ? (
       <ChatPanel turn={media.turn} timing={DONE_CHAT} width={mw} x={mx} y={my} />
+    ) : media.kind === 'terminal' ? (
+      <TerminalPanel run={media.run} timing={{command: -10, output: -9, perLine: 0, highlight: -5}} width={mw} x={mx} y={my} footnote="" />
     ) : media.kind === 'footage' ? (
       <Footage clip={media.footage.clip} trimBefore={media.footage.at} width={mw} x={mx} y={my}
         zooms={media.footage.zoom ? [{at: 0, ...media.footage.zoom}] : []} annotations={media.footage.annotations} />
@@ -89,7 +93,9 @@ export const Thumbnail: React.FC<ThumbSpec> = ({theme, tool, headline, highlight
           <Underline color={theme.accent2} strokeWidth={6 * u} iterations={2} progress={1}>{tool}</Underline>
         </div>
         <Headline lines={headline} highlight={highlight} size={headSize} color={ink} />
-        <div style={{fontFamily: HAND, fontSize: (square ? 38 : 42) * u, color: dark ? '#cfcfcf' : PENCIL, marginTop: 18 * u, lineHeight: 1.2}}>
+        {/* long subtitles shrink instead of wrapping onto a third line (aim for <= ~45 characters) */}
+        <div style={{fontFamily: HAND, fontSize: (square ? 38 : 42) * Math.min(1, 46 / Math.max(sub.length, 1)) ** 0.6 * u,
+          color: dark ? '#cfcfcf' : PENCIL, marginTop: 18 * u, lineHeight: 1.2}}>
           {sub}
         </div>
       </div>

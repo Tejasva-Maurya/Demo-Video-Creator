@@ -25,6 +25,10 @@ Good English voices: `af_heart` (warm, stories), `am_michael` (clear, feature de
 | steady lo-fi beat | mid | mid | technical tool (MCP server) |
 | upbeat corporate | mid-high | high | feature demos |
 | brightest, busiest | high | high | 20 s teaser |
+
+`music.mjs normalize` names each file after the original, lower-cased, without the stock site's id number (a duplicate
+gets `-2`); the table from `analyze` shows each track's `norm/` name.
+
 Normalise all to -20 LUFS first; the gains `MUSIC_UNDER_VOICE` 0.16 and `MUSIC_IN_GAPS` 0.3 in `ScriptVideo.tsx`
 assume it. If music still feels loud on phone speakers, lower `MUSIC_UNDER_VOICE` to 0.12.
 
@@ -34,7 +38,9 @@ assume it. If music still feels loud on phone speakers, lower `MUSIC_UNDER_VOICE
   except `Thumb-*` stills and the sample (`--include-sample` to keep it). `--still <id> <out.png> [--frame=n] [--props=json]`
   also retries.
 - Remotion uses the installed Chrome via `remotion.config.ts`; JPEG frames; H.264 output.
-- Studio for live preview: `cd studio && npx remotion studio` (opens a local web UI).
+- Studio for live preview: `node tools/studio.mjs` (local web UI; no npx).
+- `--stills <Id> <out-{frame}.png> --frames=a,b,c` bundles once and renders every frame with one browser (about 10 s
+  each instead of about 60 s per `--still`).
 
 ## Mastering
 Two-pass `loudnorm` (I=-14, TP=-1.5, LRA=11, linear) on audio only, AAC 192k 48 kHz, video stream copied, faststart.

@@ -15,6 +15,7 @@ export const THUMBS: Record<string, ThumbSpec> = {
   CodeAssistStory: {
     theme: makeTheme('CodeAssist', '#6d4aff', '#1f7ae0', '#151827', '#efeaff'),
     tool: 'CodeAssist',
+    badge: 'built with Claude ✦', // true for these example tools
     headline: ['Legacy code?', 'No docs? No problem.'],
     highlight: 'No problem.',
     sub: 'Ask your codebase. Every answer cited.',
@@ -24,6 +25,7 @@ export const THUMBS: Record<string, ThumbSpec> = {
   CodeAssistFeatures: {
     theme: makeTheme('CodeAssist', '#6d4aff', '#1f7ae0', '#151827', '#efeaff'),
     tool: 'CodeAssist',
+    badge: 'built with Claude ✦', // true for these example tools
     headline: ['Understand any', 'codebase'],
     highlight: 'any',
     sub: 'MCP server for Claude · C4 docs · blast radius · Jira-ready stories',
@@ -33,6 +35,7 @@ export const THUMBS: Record<string, ThumbSpec> = {
   HiresteadStory: {
     theme: makeTheme('Hirestead', '#2f5d50', '#e0a526', '#173029', '#e6f0ec'),
     tool: 'Hirestead',
+    badge: 'built with Claude ✦', // true for these example tools
     headline: ['Ditch the job-hunt', 'spreadsheet'],
     highlight: 'spreadsheet',
     sub: 'Track every application. Never miss a follow-up.',
@@ -43,6 +46,7 @@ export const THUMBS: Record<string, ThumbSpec> = {
   HiresteadFeatures: {
     theme: makeTheme('Hirestead', '#2f5d50', '#e0a526', '#173029', '#e6f0ec'),
     tool: 'Hirestead',
+    badge: 'built with Claude ✦', // true for these example tools
     headline: ['Your job search.', 'One private app.'],
     highlight: 'private',
     sub: 'Skill match · AI cover letters · follow-ups · all local',
@@ -52,6 +56,7 @@ export const THUMBS: Record<string, ThumbSpec> = {
   NovelForgeStory: {
     theme: makeTheme('NovelForge AI', '#8a4fff', '#f5c842', '#080b14', '#f1eaff'),
     tool: 'NovelForge AI',
+    badge: 'built with Claude ✦', // true for these example tools
     headline: ['Write your own', 'light novel'],
     highlight: 'light novel',
     sub: 'Give it a rough plot. It writes the chapter.',
@@ -62,6 +67,7 @@ export const THUMBS: Record<string, ThumbSpec> = {
   NovelForgeFeatures: {
     theme: makeTheme('NovelForge AI', '#8a4fff', '#f5c842', '#080b14', '#f1eaff'),
     tool: 'NovelForge AI',
+    badge: 'built with Claude ✦', // true for these example tools
     headline: ['One-line plot →', 'full chapter'],
     highlight: 'full chapter',
     sub: '7-step AI pipeline · live streaming · consistent characters',
@@ -72,6 +78,7 @@ export const THUMBS: Record<string, ThumbSpec> = {
   SeriesTeaser: {
     theme: THEMES.series,
     tool: 'Built with AI',
+    badge: 'built with Claude ✦', // true for these example tools
     headline: ['3 tools.', 'Built with AI.'],
     highlight: 'AI.',
     sub: 'CodeAssist · Hirestead · NovelForge AI',

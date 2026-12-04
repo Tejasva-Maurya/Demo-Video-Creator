@@ -3,12 +3,11 @@ import {staticFile} from 'remotion';
 import config from '../../demo.config.json';
 import {STYLE} from './style';
 
-// Bundled fonts (all SIL OFL 1.1; licences in public/fonts/): Excalifont + Virgil (hand-drawn),
+// Bundled fonts (all SIL OFL 1.1; licences in public/fonts/): Excalifont (hand-drawn),
 // Inter (clean minimal), JetBrains Mono (dark tech).
 export const fontsReady = Promise.all([
   loadFont({family: 'Excalifont', url: staticFile('fonts/Excalifont-Latin.woff2')}),
   loadFont({family: 'Excalifont', url: staticFile('fonts/Excalifont-LatinExt.woff2')}),
-  loadFont({family: 'Virgil', url: staticFile('fonts/Virgil.woff2')}),
   loadFont({family: 'Inter', url: staticFile('fonts/InterVariable.woff2'), weight: '100 900'}),
   loadFont({family: 'JetBrains Mono', url: staticFile('fonts/JetBrainsMono-Latin.woff2')}),
 ]);

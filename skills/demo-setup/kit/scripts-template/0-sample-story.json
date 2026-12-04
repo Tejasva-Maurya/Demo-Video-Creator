@@ -7,32 +7,60 @@
     {
       "id": "pain",
       "visual": "Whiteboard doodle: overwhelmed character next to a messy to-do list with overdue items circled.",
-      "onscreen": ["Too many tasks?", "Deadlines slipping?"],
-      "phrases": ["Too many tasks, and deadlines quietly slipping?"]
+      "onscreen": [
+        "Too many tasks?",
+        "Deadlines slipping?"
+      ],
+      "phrases": [
+        "Too many tasks, and deadlines quietly slipping?"
+      ]
     },
     {
       "id": "meet",
       "visual": "Title card: TaskPilot with an underline.",
-      "onscreen": ["Meet TaskPilot"],
-      "phrases": ["Meet TaskPilot."]
+      "onscreen": [
+        "Meet TaskPilot",
+        "your week, planned for you"
+      ],
+      "phrases": [
+        "Meet TaskPilot."
+      ],
+      "minSeconds": 2.8
     },
     {
       "id": "feature",
-      "visual": "App footage: dashboard; overdue stat circled; the AI plan types itself in.",
-      "onscreen": ["See what's overdue", "Plan your week with AI"],
-      "phrases": ["See what's overdue at a glance,", "and let AI plan your week in one click."]
+      "visual": "App footage: dashboard; overdue stat circled; a weekly plan types itself in.",
+      "onscreen": [
+        "See what's overdue",
+        "Plan your week in one click"
+      ],
+      "phrases": [
+        "See what's overdue at a glance,",
+        "and get a plan for your week in one click."
+      ],
+      "minSeconds": 7
     },
     {
       "id": "close",
       "visual": "Three stamped badges.",
-      "onscreen": ["Clear · Focused · On time"],
-      "phrases": ["Clear. Focused. On time."]
+      "onscreen": [
+        "Clear · Focused · On time"
+      ],
+      "phrases": [
+        "Clear. Focused. On time."
+      ],
+      "minSeconds": 3
     },
     {
       "id": "outro",
       "visual": "Outro card with the creator's name and links (from demo.config.json).",
-      "onscreen": ["{creator}", "I build AI-powered tools — let's talk"],
-      "phrases": ["Want a tool like this? Let's talk."]
+      "onscreen": [
+        "{creator}",
+        "Want a tool like this? Let's talk"
+      ],
+      "phrases": [
+        "Want a tool like this? Let's talk."
+      ]
     }
   ]
 }

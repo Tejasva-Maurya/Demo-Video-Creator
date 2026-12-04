@@ -22,13 +22,14 @@ export const DoodleSheet: React.FC<{lib?: string; page?: number}> = ({lib = 'sim
   return (
     <AbsoluteFill style={{backgroundColor: PAPER, fontFamily: HAND, color: INK, padding: 30}}>
       <div style={{fontSize: 40, marginBottom: 10}}>{lib} · page {page + 1}</div>
-      <div style={{display: 'grid', gridTemplateColumns: 'repeat(8, 1fr)', gap: 14}}>
+      <div style={{display: 'grid', gridTemplateColumns: 'repeat(8, minmax(0, 1fr))', gap: 10}}>
         {names.map((name) => (
-          <div key={name} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4}}>
-            <div style={{height: 250, display: 'flex', alignItems: 'center'}}>
-              <ExcalidrawDrawing lib={lib} item={name} height={230} />
+          <div key={name} style={{display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, minWidth: 0}}>
+            <div style={{height: 196, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+              {/* width + height: the drawing scales to fit the cell whatever its shape */}
+              <ExcalidrawDrawing lib={lib} item={name} width={210} height={190} />
             </div>
-            <div style={{fontSize: 22}}>{name}</div>
+            <div style={{fontSize: 20, textAlign: 'center', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '100%'}}>{name}</div>
           </div>
         ))}
       </div>

@@ -1,5 +1,5 @@
 {
-  "$comment": "Everything Demo Video Studio uses. preflight.mjs checks each entry and prints the table with links. All items are open source or free to use.",
+  "$comment": "Everything Demo Video Studio uses. preflight.mjs checks each entry and prints the table with links. All items are free to use; Remotion is source-available (free for individuals and companies of up to 3 people).",
   "groups": [
     {
       "id": "system",
@@ -88,7 +88,7 @@
       "items": [
         {
           "id": "remotion",
-          "name": "Remotion 4.0.548 (+ @remotion/* packages)",
+          "name": "Remotion 4.0.548 (+ @remotion/* packages; npm install is about 860 MB)",
           "kind": "npm",
           "required": true,
           "check": "studio/node_modules/remotion/package.json",
@@ -176,7 +176,7 @@
         },
         {
           "id": "kokoro-models",
-          "name": "Kokoro model files (kokoro-v1.0.onnx + voices-v1.0.bin, ~350 MB)",
+          "name": "Kokoro model files (kokoro-v1.0.onnx + voices-v1.0.bin, about 340 MB)",
           "kind": "download",
           "required": true,
           "check": "assets/kokoro/kokoro-v1.0.onnx|assets/kokoro/voices-v1.0.bin",
@@ -195,7 +195,7 @@
       "items": [
         {
           "id": "fonts",
-          "name": "Excalifont, Virgil, Inter, JetBrains Mono (bundled)",
+          "name": "Excalifont, Inter, JetBrains Mono (bundled)",
           "kind": "bundled",
           "required": true,
           "check": "studio/public/fonts/Excalifont-Latin.woff2",
@@ -275,7 +275,9 @@
           "link": "https://github.com/anthropics/anthropic-sdk-python",
           "license": "MIT",
           "install": {
-            "all": "pip install anthropic httpx (in the app's or a separate venv)"
+            "win": "python -m venv .venv-ai; .venv-ai\\Scripts\\pip install anthropic httpx  (separate venv - never the demoed app's)",
+            "mac": "python3 -m venv .venv-ai && .venv-ai/bin/pip install anthropic httpx  (separate venv - never the demoed app's)",
+            "linux": "python3 -m venv .venv-ai && .venv-ai/bin/pip install anthropic httpx  (separate venv - never the demoed app's)"
           }
         },
         {
@@ -303,7 +305,7 @@
           "kind": "not-needed",
           "required": false,
           "check": "none",
-          "why": "Replaced by the Chrome screencast recorder",
+          "why": "Not needed for web apps (the Chrome screencast recorder replaces it); for native desktop apps the user records with OBS or the OS recorder",
           "link": "https://github.com/obsproject/obs-studio",
           "license": "GPL-2.0",
           "install": {

@@ -1,18 +1,23 @@
 ---
 name: demo-social
-description: Creates the social pack for demo videos - thumbnails in the chosen design (16:9 and 1:1 PNG plus upload-ready JPGs under 2 MB named like the videos) and a LINKEDIN_CAPTIONS.md with paste-ready posts (hook, emoji bullets, hashtags, call to action), first comments with links and a posting-order table. Use when making thumbnails, LinkedIn/social captions or a posting plan for demo videos.
+description: Creates the social pack for videos made with Demo Video Studio - thumbnails in the chosen design (16:9 and 1:1 PNG plus upload-ready JPGs under 2 MB named like the videos) and a LINKEDIN_CAPTIONS.md with paste-ready posts, first comments with links and a posting-order table. Use for thumbnails, LinkedIn captions or a posting plan for those demo videos - not for general LinkedIn posts. For a whole video from scratch, start with make-demo.
 license: MIT
-allowed-tools: Bash Read Write Edit Glob Grep SendUserFile
+allowed-tools: Read Glob Grep
 metadata:
   suite: demo-video-studio
-  version: 1.1.0
+  version: 1.2.0
 ---
 
 # Demo social pack: thumbnails + LinkedIn captions
 
-KIT = `${CLAUDE_SKILL_DIR}/../demo-setup/kit`. Examples: `${CLAUDE_SKILL_DIR}/examples/LINKEDIN_CAPTIONS.md`
-(7 posts from a real project) and `${CLAUDE_SKILL_DIR}/../demo-produce/examples/thumbs-specs.ts`.
-Captions alone work without the rest of the pipeline (e.g. in Claude chat) - you only need the scripts.
+KIT = `${CLAUDE_SKILL_DIR}/../demo-setup/kit` (if this file was read by make-demo rather than loaded as a skill,
+use the absolute KIT path make-demo resolved). If the kit is missing, ask the user to copy all seven skill folders together.
+Examples: `examples/LINKEDIN_CAPTIONS.md` in this skill's folder (7 posts from a real project) and
+`../demo-produce/examples/thumbs-specs.ts`.
+
+**No workspace (e.g. Claude chat, captions only):** skip section 1; write the captions from the scripts or the user's
+description, use `<video file>` / `<thumbnail>` placeholders in the posting table and `<link>` placeholders in first
+comments.
 
 ## 1. Thumbnails
 One `ThumbSpec` per video (put them next to the video specs, e.g. in `studio/src/videos/<tool>.tsx`):
@@ -22,12 +27,12 @@ export const MYTOOL_STORY_THUMB: ThumbSpec = {
   tool: 'MyTool',
   headline: ['Your job search,', 'finally organised'],   // 2 lines, <= ~18 chars each
   highlight: 'organised',                  // one word gets the marker highlight
-  sub: 'Local · private · no spreadsheets',
+  sub: 'Local · private · no spreadsheets',   // <= ~45 chars, or it wraps
   media: {kind: 'footage', footage: {clip: 'footage/mytool/dashboard.mp4', at: 4.5, zoom: {x: 960, y: 500, scale: 1.2}}},
-  // or media: {kind: 'chat', turn: SOME_CHAT_TURN} for MCP/CLI tools
+  // or media: {kind: 'chat', turn: SOME_CHAT_TURN} for MCP tools, {kind: 'terminal', run: SOME_RUN} for CLIs
   // or media: {kind: 'trio', clips: [a, b, c]} for a series teaser (one frame per tool)
   character: {lib: 'simple-characters', item: 'Idea'},
-  // badge: 'built with Claude ✦' (default; '' hides it) · dark: true for dark-brand tools
+  // badge: 'built with Claude ✦' - ONLY if the user confirmed it (no badge by default) · dark: true for dark brands
 };
 ```
 Register each twice in `studio/src/Root.tsx` inside the Thumbnails folder:
@@ -38,6 +43,8 @@ Render all:
 ```
 node tools/thumbs.mjs          # -> out/thumbnails/<video>-<ratio>.png + out/thumbnails/upload/<video>-<ratio>.jpg (< 2 MB)
 ```
+Honesty applies to thumbnails too: if the frame shows AI output, label it like the video does (a `label` annotation,
+e.g. "recorded with Claude" or "scripted demo reply"). Long `sub` lines shrink to fit, but stay under ~45 characters.
 Pick the frame (`at`) from the video's strongest moment (use `capture/frames.mjs` on the clip). Check: headline
 readable at phone size, nothing important under the "built with Claude" note, the name (from config) not clashing.
 Share the 16:9 and 1:1 of one video for approval before rendering the rest (SendUserFile in the desktop app, file paths

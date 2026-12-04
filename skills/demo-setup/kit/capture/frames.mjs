@@ -29,7 +29,10 @@ const LINUX_FONTS = ['/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', '/usr/sh
   '/usr/share/fonts/TTF/DejaVuSans.ttf', '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf', '/usr/share/fonts/liberation-sans/LiberationSans-Regular.ttf'];
 const font = process.platform === 'win32' ? 'C\\:/Windows/Fonts/arial.ttf' : process.platform === 'darwin' ? '/System/Library/Fonts/Helvetica.ttc'
   : LINUX_FONTS.find((f) => fs.existsSync(f)) || '';
-const stamp = font ? `,drawtext=fontfile='${font}':text='%{pts\\:hms}':x=8:y=8:fontsize=26:fontcolor=red:box=1` : '';
+// The timestamp sits in a strip added BELOW each tile, so it never hides what is on screen (e.g. sticky notes).
+const stamp = font
+  ? `,pad=iw:ih+30:0:0:white,drawtext=fontfile='${font}':text='%{pts\\:hms}':x=6:y=h-25:fontsize=20:fontcolor=black`
+  : '';
 let r = spawnSync(ffmpeg, ['-v', 'error', '-y', '-i', clip, '-vf', `fps=${fps},scale=384:-1${stamp},tile=${cols}x${rows}`, '-frames:v', '1', out], {encoding: 'utf8'});
 if (r.status !== 0) r = spawnSync(ffmpeg, ['-v', 'error', '-y', '-i', clip, '-vf', `fps=${fps},scale=384:-1,tile=${cols}x${rows}`, '-frames:v', '1', out], {encoding: 'utf8'});
 console.log(r.status === 0 ? `sheet: ${out} (${dur.toFixed(1)}s, ${fps} frame(s)/s, ${cols} per row)` : `sheet failed: ${r.stderr}`);

@@ -23,10 +23,11 @@ Print what was found: `node tools/lib/config.mjs`.
 - `EPERM` on render/master: the output file is open in a video player. Close it and re-run.
 - `tools/render.mjs` / `thumbs.mjs` run the workspace's own Remotion CLI with Node directly (no shell, so paths with
   spaces and `--props` JSON work on Windows) and pass the detected browser with `--browser-executable`. Running
-  `npx remotion ...` yourself (Studio, renders) is safe too: `remotion.config.ts` detects the installed browser on its own,
-  and with `noNewExecutables` it stops rather than let Remotion download one.
+  Remotion yourself is safe for the browser too: `remotion.config.ts` detects the installed browser on its own,
+  and with `noNewExecutables` it stops rather than let Remotion download one. Prefer `node tools/studio.mjs` and
+  `node tools/typecheck.mjs` over `npx ...`: npx runs npm, whose update check contacts the registry.
 - Remotion's license: free for individuals and companies of up to 3 people; larger companies need a company
-  license (https://www.remotion.dev/license). Mention this when the user is at a larger company.
+  license (https://www.remotion.dev/license). make-demo mentions it once in phase 1 (setup) - one sentence, no more.
 - Music analysis (`music.mjs analyze`) needs ffmpeg 5.1+ for brightness/busyness (`aspectralstats`); older builds show `?`.
 
 ## Capture (Playwright)
@@ -56,5 +57,8 @@ Print what was found: `node tools/lib/config.mjs`.
 - Claude **subscription** OAuth tokens are refused by the API (HTTP 429/401). Use a Console API key or the
   `ant auth login` Console session.
 - A workspace spend limit shows up as HTTP 400 ("usage limits"); raise it in the Console or use another workspace.
-- Never write a key or token to disk for the user. Ask them to store it themselves, e.g.
-  PowerShell: `Read-Host -AsSecureString` piped into a user-only file, or set `ANTHROPIC_API_KEY` in their shell.
+- Never write a key or token to disk for the user, and never ask them to paste it into the chat. They run one of these
+  in **their own** terminal (input stays hidden):
+  - PowerShell: `$s = Read-Host 'Console API key' -AsSecureString; [Net.NetworkCredential]::new('', $s).Password | Set-Content -NoNewline "$HOME\.demo-anthropic-api-key"`
+  - bash/zsh: `printf 'Console API key: '; read -rs k; echo; printf %s "$k" > ~/.demo-anthropic-api-key; chmod 600 ~/.demo-anthropic-api-key; unset k`
+  or set `ANTHROPIC_API_KEY` in their shell profile.

@@ -15,6 +15,10 @@ if (fs.existsSync(root)) {
   let s = raw.replace(/\r\n/g, '\n');
   s = s.replace(/^[ \t]*\{\/\* SAMPLE:start \*\/\}[\s\S]*?\{\/\* SAMPLE:end \*\/\}[ \t]*\n/m, '');
   s = s.split('\n').filter((l) => !/\/\/ SAMPLE\b/.test(l)).join('\n');
+  // v1.0 workspaces: no markers - drop the sample import, the <Composition>/<Still> elements and an emptied Sample folder.
+  s = s.replace(/^.*from '\.\/videos\/sample';[ \t]*\n/m, '');
+  s = s.replace(/^[ \t]*<(Composition|Still) id="(Thumb-)?SampleStory-[^"]*"[\s\S]*?\/>[ \t]*\n/gm, '');
+  s = s.replace(/^[ \t]*<Folder name="[^"]*">\s*<\/Folder>[ \t]*\n/gm, ''); // folders the removal left empty
   if (/SampleStory|SAMPLE_THUMB/.test(s)) {
     console.log(`! ${rel(root)} still mentions the sample (edited by hand?) - remove those lines yourself, then re-run.`);
     process.exit(1);
@@ -46,4 +50,4 @@ if (fs.existsSync(cfgPath)) {
   cfg.sampleRemoved = true;
   fs.writeFileSync(cfgPath, JSON.stringify(cfg, null, 2) + '\n');
 }
-console.log('Sample removed. Typecheck: cd studio && npx tsc --noEmit');
+console.log('Sample removed. Typecheck: node tools/typecheck.mjs');

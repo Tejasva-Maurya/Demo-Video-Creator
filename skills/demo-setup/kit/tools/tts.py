@@ -13,6 +13,10 @@ Model files expected in assets/kokoro/: kokoro-v1.0.onnx and voices-v1.0.bin
 
 from __future__ import annotations
 
+import sys as _sys
+
+_sys.dont_write_bytecode = True  # never leave __pycache__ in the workspace or a tool repo
+
 import json
 import os
 import sys
@@ -56,12 +60,24 @@ if _extra.exists():
     SAY.update(json.loads(_extra.read_text(encoding="utf-8")))
 
 
+# Symbols the phonemizer spells out or skips. A safety net only: tools/review.mjs warns about them so the script can
+# say them properly ("fifty percent", "about a thousand euros"). Emoji are dropped.
+SYMBOLS = [
+    (r"\s*→\s*", " to "), (r"\s*←\s*", " from "), (r"≈\s*", "about "), (r"\s*&\s*", " and "), (r"(\d)\s*%", r"\1 percent"),
+    (r"(\d)\s*[—–-]\s*(\d)", r"\1 to \2"), (r"\s*[—–]\s*", ", "), (r"\s+\+\s+", " plus "), (r"~\s*(?=\d)", "about "), (r"\s*×\s*", " times "),
+]
+EMOJI = "[\U0001F000-\U0001FAFF☀-➿️‍]"
+
+
 def spoken(text: str) -> str:
     import re
 
+    text = re.sub(EMOJI, "", text)
+    for pattern, say in SYMBOLS:
+        text = re.sub(pattern, say, text)
     for word, say in SAY.items():
         text = re.sub(rf"\b{re.escape(word)}\b", say, text)
-    return text
+    return re.sub(r"\s{2,}", " ", text).strip()
 
 
 _ONNX_TO_NUMPY = {"tensor(float)": np.float32, "tensor(int32)": np.int32, "tensor(int64)": np.int64}
@@ -87,7 +103,7 @@ def default_voice(video_id: str) -> str:
     except (OSError, ValueError):
         voices = {}
     for kind in ("story", "features", "teaser"):
-        if kind in video_id and voices.get(kind):
+        if video_id.endswith(f"-{kind}") and voices.get(kind):
             return voices[kind]
     return "am_michael"
 

@@ -6,7 +6,7 @@ Everything below is either bundled (with its licence file next to it) or install
 ## Bundled in `skills/demo-setup/kit`
 | Item | Where | Licence | Source |
 |---|---|---|---|
-| Excalifont, Virgil fonts | `studio/public/fonts/` | SIL OFL 1.1 (`OFL-Excalifont-Virgil.txt`) | https://github.com/excalidraw/excalidraw |
+| Excalifont font (Latin + Latin-Ext web-font files) | `studio/public/fonts/` | SIL OFL 1.1, © 2024 Excalidraw (`OFL-Excalifont.txt`) | https://github.com/excalidraw/excalidraw |
 | Inter font | `studio/public/fonts/InterVariable.woff2` | SIL OFL 1.1 (`OFL-Inter.txt`) | https://github.com/rsms/inter |
 | JetBrains Mono font (Latin subset) | `studio/public/fonts/JetBrainsMono-Latin.woff2` | SIL OFL 1.1 (`OFL-JetBrainsMono.txt`) | https://github.com/JetBrains/JetBrainsMono |
 | Excalidraw libraries: simple-characters, stick-figures, stick-figures-collaboration, stick-people | `studio/public/doodles/` | MIT (`LICENSE-excalidraw-libraries.txt`) | https://github.com/excalidraw/excalidraw-libraries |
@@ -15,7 +15,7 @@ Everything below is either bundled (with its licence file next to it) or install
 ## Installed by the user (not redistributed)
 | Package / file | Licence | Source |
 |---|---|---|
-| Remotion 4 and `@remotion/*` | **Remotion License** - free for individuals, non-profits and companies of up to 3 people; larger for-profit companies need a company license | https://github.com/remotion-dev/remotion · https://www.remotion.dev/license |
+| Remotion 4 and `@remotion/*` (source-available, not open source) | **Remotion License** - free for individuals, non-profits and companies of up to 3 people; larger for-profit companies need a company license | https://github.com/remotion-dev/remotion · https://www.remotion.dev/license |
 | Playwright | Apache-2.0 | https://github.com/microsoft/playwright |
 | Rough.js | MIT | https://github.com/rough-stuff/rough |
 | Rough Notation (via `@remotion/rough-notation`) | MIT | https://github.com/rough-stuff/rough-notation |

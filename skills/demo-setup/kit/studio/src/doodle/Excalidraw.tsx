@@ -174,7 +174,7 @@ export const ExcalidrawDrawing: React.FC<{
         if (e.type === 'text') {
           return (
             <text key={i} x={e.textAlign === 'center' ? cx : e.x} y={e.y + (e.fontSize ?? 20)} fontSize={e.fontSize ?? 20}
-              fontFamily="Excalifont, Virgil" fill={tint(e.strokeColor)} textAnchor={e.textAlign === 'center' ? 'middle' : 'start'}
+              fontFamily="Excalifont" fill={tint(e.strokeColor)} textAnchor={e.textAlign === 'center' ? 'middle' : 'start'}
               opacity={local}>
               {e.text}
             </text>

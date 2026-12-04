@@ -13,6 +13,10 @@ Run this file directly to send one tiny test request.
 
 from __future__ import annotations
 
+import sys as _sys
+
+_sys.dont_write_bytecode = True  # never leave __pycache__ in the workspace or a tool repo
+
 import os
 from pathlib import Path
 
@@ -37,8 +41,11 @@ def make_client() -> tuple[anthropic.Anthropic, list[str]]:
         return anthropic.Anthropic(auth_token=token, default_headers={"anthropic-beta": OAUTH_BETA}), [OAUTH_BETA]
     raise SystemExit(
         "No Claude credential. Use one of: ANTHROPIC_API_KEY, `ant auth login`, or save a Console API key to "
-        f"{KEY_FILE} yourself (PowerShell: Set-Content -NoNewline -Path \"$env:USERPROFILE\\.demo-anthropic-api-key\" "
-        "-Value (Read-Host 'Paste the Console API key'))."
+        f"{KEY_FILE} yourself - in YOUR OWN terminal (input stays hidden; do not paste the key into a chat):\n"
+        "  PowerShell: $s = Read-Host 'Console API key' -AsSecureString; "
+        "[Net.NetworkCredential]::new('', $s).Password | Set-Content -NoNewline \"$HOME\\.demo-anthropic-api-key\"\n"
+        "  bash/zsh:   printf 'Console API key: '; read -rs k; echo; printf %s \"$k\" > ~/.demo-anthropic-api-key; "
+        "chmod 600 ~/.demo-anthropic-api-key; unset k"
     )
 
 

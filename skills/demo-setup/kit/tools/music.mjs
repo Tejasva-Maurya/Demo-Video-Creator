@@ -19,7 +19,8 @@ if (!tracks.length) {
 }
 const ff = (args) => spawnSync(ffmpeg, args, {encoding: 'utf8', maxBuffer: 256 * 1024 * 1024});
 // Short, stable names for music/norm/: lower-case, stock-site id numbers dropped, max 40 chars; duplicates get -2, -3...
-const baseName = (f) => path.basename(f, path.extname(f)).toLowerCase().replace(/-?\d{5,}$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'track';
+const cut = (s, n) => (s.length <= n ? s : s.slice(0, n).replace(/-[^-]*$/, '')); // whole words only
+const baseName = (f) => cut(path.basename(f, path.extname(f)).toLowerCase().replace(/-?\d{5,}$/, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), 40) || 'track';
 const SHORT = new Map();
 for (const f of tracks) {
   let name = baseName(f);

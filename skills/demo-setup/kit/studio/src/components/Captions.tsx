@@ -30,15 +30,16 @@ export const SceneCaptions: React.FC<{scene: TimedScene}> = ({scene}) => {
         left: '50%',
         bottom: (square ? 42 : 46) * u,
         translate: '-50% 0',
-        width: square ? '90%' : '74%',
+        width: square ? '90%' : '78%',
         textAlign: 'center',
+        textWrap: 'balance',
         opacity: appear,
       }}
     >
       <span
         style={{
           fontFamily: SANS,
-          fontSize: (square ? 46 : 50) * u,
+          fontSize: (words.length > 9 ? (square ? 40 : 44) : square ? 46 : 50) * u,
           lineHeight: 1.25,
           background: STYLE.caption.bg,
           boxDecorationBreak: 'clone',

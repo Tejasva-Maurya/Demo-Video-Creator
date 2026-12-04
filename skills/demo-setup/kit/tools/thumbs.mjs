@@ -1,4 +1,4 @@
-// Renders every Thumb-* still and makes upload-ready JPGs named like the final videos.
+// Renders every Thumb-* still (all from ONE bundle) and makes upload-ready JPGs named like the final videos.
 //   Thumb-MyToolStory-16x9  ->  out/thumbnails/my-tool-story-16x9.png  +  out/thumbnails/upload/my-tool-story-16x9.jpg
 // JPGs stay under 2 MB (LinkedIn's custom-thumbnail limit) by stepping the quality down if needed.
 // Usage (from the workspace): node tools/thumbs.mjs [--include-sample]   |   node tools/thumbs.mjs Thumb-MyToolStory-16x9 [...]
@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {WORKSPACE, loadConfig, detectFfmpeg, requireTool} from './lib/config.mjs';
-import {isSample, kebab, listCompositions, remotionRetry} from './lib/remotion.mjs';
+import {isSample, kebab, listCompositions} from './lib/remotion.mjs';
+import {renderStillJobs} from './lib/stills.mjs';
 
 const FFMPEG = requireTool('ffmpeg', detectFfmpeg(loadConfig()).ffmpeg);
 const MAX = 2 * 1024 * 1024;
@@ -21,13 +22,20 @@ if (!ids.length) {
 const outDir = path.join(WORKSPACE, 'out', 'thumbnails');
 fs.mkdirSync(path.join(outDir, 'upload'), {recursive: true});
 
+const jobs = ids.map((id) => ({id, frame: 0, output: path.join(outDir, `${kebab(id.replace(/^Thumb-/, ''))}.png`)}));
 let bad = 0;
-for (const id of ids) {
-  const name = kebab(id.replace(/^Thumb-/, ''));
-  const png = path.join(outDir, `${name}.png`);
-  const r = remotionRetry(['still', id, png], {expectFile: png});
-  if (!r.ok) {
-    console.log(`✗ ${id}: ${r.error}`);
+let result;
+try {
+  result = await renderStillJobs(jobs, {quiet: true});
+} catch (e) {
+  console.error(`✗ thumbnails: ${String(e.message || e).split('\n')[0]}`);
+  process.exit(1);
+}
+for (const {id, output: png} of jobs) {
+  const name = path.basename(png, '.png');
+  const fail = result.failed.find((f) => f.job.id === id);
+  if (fail || !fs.existsSync(png)) {
+    console.log(`✗ ${id}: ${fail?.error || 'not rendered'}`);
     bad++;
     continue;
   }

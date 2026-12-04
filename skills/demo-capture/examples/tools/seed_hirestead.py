@@ -144,7 +144,7 @@ def main() -> None:
     for name, company, title, outreach in CONTACTS:
         slug = name.lower().replace(" ", "-")
         svc.contacts.save({"name": name, "title": title, "outreach_status": outreach,
-                           "linkedin_url": f"https://www.linkedin.com/in/{slug}-demo"}, company_name=company)
+                           "linkedin_url": f"https://example.com/profiles/{slug}"}, company_name=company)
 
     nw = jobs["Senior Python Engineer"]
     svc.activity.log(ActivityData(company_id=nw.company_id, job_id=nw.id, kind=ActivityKind.INTERVIEW,

@@ -37,7 +37,7 @@ export type VideoSpec = {
   videoId: string; // matches scripts/<videoId>.json and public/vo/<videoId>/
   script: Script;
   minSeconds?: Record<string, number>; // minimum scene lengths (e.g. to let footage play out)
-  music?: {src: string; startFrom?: number}; // path under public/; falls back to music/bed.mp3 if present
+  music?: {src: string; startFrom?: number}; // path under public/ (e.g. music/norm/<track>.mp3); none = no music
   renderScene: (scene: TimedScene) => React.ReactNode;
 };
 
@@ -80,6 +80,19 @@ const useMusicGains = (scenes: TimedScene[], fps: number, total: number) =>
     return gains;
   }, [scenes, fps, total]);
 
+/** Shown when renderScene has no case for a scene id - loud on purpose so stills catch it. */
+const MissingVisual: React.FC<{id: string}> = ({id}) => (
+  <AbsoluteFill style={{backgroundColor: '#fff4f4', alignItems: 'center', justifyContent: 'center', border: '12px dashed #e03131'}}>
+    <div style={{fontFamily: 'sans-serif', fontSize: 54, color: '#c92a2a', textAlign: 'center', padding: 40}}>
+      No visual for scene “{id}”<br />
+      <span style={{fontSize: 34}}>add a case for it in the video spec’s renderScene</span>
+    </div>
+  </AbsoluteFill>
+);
+
+// null, undefined and false (e.g. `cond && <Scene/>`) all mean "nothing to show" -> the loud placeholder.
+const visualOrPlaceholder = (v: React.ReactNode, id: string) => (v === null || v === undefined || v === false ? <MissingVisual id={id} /> : v);
+
 export const makeVideo = (spec: VideoSpec) => {
   const Component: React.FC<ScriptVideoProps> = ({scenes, music, musicStart = 0}) => {
     const {fps, durationInFrames} = useVideoConfig();
@@ -90,7 +103,7 @@ export const makeVideo = (spec: VideoSpec) => {
           {scenes.flatMap((scene, i) => {
             const seq = (
               <TransitionSeries.Sequence key={scene.id} name={scene.id} durationInFrames={scene.durationInFrames}>
-                {spec.renderScene(scene)}
+                {visualOrPlaceholder(spec.renderScene(scene), scene.id)}
                 <SceneCaptions scene={scene} />
                 {scene.audio ? (
                   <Sequence from={Math.round(VO_LEAD_S * fps)} layout="none" name={`VO ${scene.id}`}>
@@ -132,8 +145,8 @@ export const makeVideo = (spec: VideoSpec) => {
     if (spec.music && (await exists(spec.music.src))) {
       music = spec.music.src;
       musicStart = spec.music.startFrom ?? 0;
-    } else if (await exists('music/bed.mp3')) {
-      music = 'music/bed.mp3';
+    } else if (spec.music) {
+      console.warn(`[${spec.videoId}] music file not found: public/${spec.music.src} - rendering without music`);
     }
     const total = scenes.reduce((a, s) => a + s.durationInFrames, 0) - TRANSITION_FRAMES * (scenes.length - 1);
     return {durationInFrames: total, fps, props: {...props, scenes, hasVoiceover, music, musicStart}};

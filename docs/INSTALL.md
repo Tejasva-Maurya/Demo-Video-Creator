@@ -104,7 +104,10 @@ Collaborators then either:
 - **Claude Code (CLI, desktop app, IDE extensions)** on Windows, macOS or Linux: the full pipeline. It needs a
   computer because it drives Chrome, ffmpeg, Node and Python.
 - **Claude apps (chat) with skills enabled:** `demo-script` and `demo-social` are useful on their own (scripts and
-  captions). Upload those folders as skills; the recording/rendering skills need Claude Code.
+  captions; both have a "No workspace" section for this). Upload those two folders as skills; the recording and
+  rendering skills need Claude Code.
+- **Permissions:** the skills pre-approve only reading files. Every shell command (installs, recording, rendering)
+  goes through your normal Claude Code permission prompts or mode.
 
 ## Troubleshooting
 | Problem | Fix |

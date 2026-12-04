@@ -33,7 +33,7 @@ const FrameOutline: React.FC<{w: number; h: number; bar: number; color: string}>
         gen.circle(bar * 0.55, bar / 2, bar * 0.36, {seed: 13, roughness: 1, stroke: color, strokeWidth: 2.5, fill: '#ff6b6b', fillStyle: 'solid'}),
         gen.circle(bar * 1.05, bar / 2, bar * 0.36, {seed: 14, roughness: 1, stroke: color, strokeWidth: 2.5, fill: '#ffd43b', fillStyle: 'solid'}),
         gen.circle(bar * 1.55, bar / 2, bar * 0.36, {seed: 15, roughness: 1, stroke: color, strokeWidth: 2.5, fill: '#69db7c', fillStyle: 'solid'}),
-        gen.rectangle(bar * 2.3, bar * 0.22, w * 0.42, bar * 0.56, {seed: 16, roughness: 1, stroke: color, strokeWidth: 2}),
+        gen.rectangle(w * 0.29, bar * 0.22, w * 0.42, bar * 0.56, {seed: 16, roughness: 1, stroke: color, strokeWidth: 2}),
       ].flatMap((d) => gen.toPaths(d)),
     [w, h, bar, color],
   );
@@ -54,7 +54,7 @@ const CleanBar: React.FC<{w: number; bar: number; dark: boolean}> = ({w, bar, da
     {['#ff5f57', '#febc2e', '#28c840'].map((c) => (
       <span key={c} style={{width: bar * 0.32, height: bar * 0.32, borderRadius: 99, background: c, opacity: dark ? 0.85 : 1}} />
     ))}
-    <span style={{marginLeft: bar * 0.5, width: w * 0.42, height: bar * 0.56, borderRadius: 99, background: dark ? '#111827' : '#f3f4f6'}} />
+    <span style={{position: 'absolute', left: w * 0.29, width: w * 0.42, height: bar * 0.56, borderRadius: 99, background: dark ? '#111827' : '#f3f4f6'}} />
   </div>
 );
 
@@ -107,7 +107,8 @@ export const Footage: React.FC<{
   const toScreen = (sx: number, sy: number): [number, number] => [sx * S * k + tx, sy * S * k + ty];
   const drawP = (at: number) => interpolate(t, [at, at + 0.55], [0, 1], {extrapolateLeft: 'clamp', extrapolateRight: 'clamp'});
   const height = bar + innerH + 8;
-  const clipSeconds = (clipDurations as Record<string, number>)[clip] ?? Infinity;
+  const known = Object.prototype.hasOwnProperty.call(clipDurations, clip);
+  const clipSeconds = known ? (clipDurations as Record<string, number>)[clip] : 0;
   const freezeAt = Math.floor(((clipSeconds - trimBefore) / playbackRate - 0.15) * fps); // last safe frame of the clip
 
   return (
@@ -121,11 +122,22 @@ export const Footage: React.FC<{
         borderRadius: STYLE.frame === 'rough' ? 0 : '0 0 10px 10px'}}>
         <div style={{position: 'absolute', left: tx, top: ty, width: innerW * S, height: (innerW * S * SRC_H) / SRC_W}}>
           {/* If the scene outlasts the clip, hold its last frame instead of going blank. */}
-          <Freeze frame={freezeAt} active={frame >= freezeAt}>
-            <Video src={staticFile(clip)} trimBefore={Math.round(trimBefore * fps)} playbackRate={playbackRate} muted
-              style={{width: '100%', height: '100%'}} />
-          </Freeze>
+          {known ? (
+            <Freeze frame={Math.max(freezeAt, 0)} active={frame >= freezeAt}>
+              <Video src={staticFile(clip)} trimBefore={Math.round(trimBefore * fps)} playbackRate={playbackRate} muted
+                style={{width: '100%', height: '100%'}} />
+            </Freeze>
+          ) : null}
         </div>
+        {known ? null : (
+          // Loud on purpose (stills catch it): the clip is not in clipDurations.json - missing file, wrong path, or not scanned.
+          <div style={{position: 'absolute', inset: 0, background: '#fff4f4', border: `${Math.max(4, innerW / 160)}px dashed #e03131`,
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center',
+            fontFamily: 'sans-serif', color: '#c92a2a', fontSize: innerW / 30, padding: innerW / 24, overflowWrap: 'anywhere'}}>
+            <div>Missing clip: public/{clip}</div>
+            <div style={{fontSize: innerW / 44, marginTop: innerW / 60}}>record it or fix the path, then run node tools/clip_durations.mjs</div>
+          </div>
+        )}
         <RoughLayer width={innerW} height={innerH}>
           {annotations.map((a, i) => {
             const p = drawP(a.at);
@@ -164,7 +176,8 @@ export const Footage: React.FC<{
         <CleanBar w={width} bar={bar} dark={STYLE.frame === 'glow'} />
       )}
       {url ? (
-        <div style={{position: 'absolute', left: bar * 2.6, top: bar * 0.24, height: bar * 0.56, display: 'flex', alignItems: 'center',
+        // The address bar sits in the middle of the title bar (like a browser), clear of the sticky notes in the corners.
+        <div style={{position: 'absolute', left: width * 0.29 + bar * 0.35, top: bar * 0.24, height: bar * 0.56, display: 'flex', alignItems: 'center',
           fontFamily: STYLE.bodyFont, fontSize: bar * 0.4, color: STYLE.frame === 'glow' ? '#8b98a5' : '#555'}}>
           {url}
         </div>

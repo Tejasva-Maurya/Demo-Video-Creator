@@ -41,7 +41,9 @@ folders sit together. Nothing is installed into the skills folder; npm/pip packa
 
 ## What you need
 Node.js 18+, Python 3.10+, ffmpeg, Chrome or Edge - plus packages and model files the setup skill installs or links
-for you (Remotion, Playwright, Kokoro). Everything is open source or free to use; see [docs/LICENSES.md](docs/LICENSES.md).
+for you (Remotion, Playwright, Kokoro; about 1.2 GB per workspace). Everything is open source or free to use, except
+Remotion, which is free for individuals and companies of up to 3 people - larger companies need a
+[Remotion company license](https://www.remotion.dev/license). See [docs/LICENSES.md](docs/LICENSES.md).
 Works on Windows, macOS and Linux.
 
 How it works, phase by phase: [docs/WORKFLOW.md](docs/WORKFLOW.md).

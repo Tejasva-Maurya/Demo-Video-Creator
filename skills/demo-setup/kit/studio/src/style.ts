@@ -31,8 +31,8 @@ export const PRESETS: Record<StyleName, Style> = {
   'hand-drawn': {
     name: 'hand-drawn',
     label: 'Hand-drawn (Excalidraw doodle)',
-    headingFont: "Excalifont, Virgil, 'Segoe Print', sans-serif",
-    bodyFont: "Excalifont, Virgil, 'Segoe Print', sans-serif",
+    headingFont: "Excalifont, 'Segoe Print', 'Comic Sans MS', sans-serif",
+    bodyFont: "Excalifont, 'Segoe Print', 'Comic Sans MS', sans-serif",
     headingScale: 1,
     bg: '#fbf8f1',
     grain: true,

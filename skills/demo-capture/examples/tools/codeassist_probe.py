@@ -3,7 +3,7 @@
 Uses CodeAssist's own tool functions (src/server.py) with TARGET_REPO pointed at eShop - the same thing the
 MCP server does inside Claude - so the animated chat in the video shows genuine tool results.
 
-Run: PYTHONDONTWRITEBYTECODE=1 "C:/Program Files/Python314/python.exe" tools/codeassist_probe.py <step>
+Run: PYTHONDONTWRITEBYTECODE=1 <python with the tool's dependencies> -I tools/codeassist_probe.py <step>
 """
 
 from __future__ import annotations
